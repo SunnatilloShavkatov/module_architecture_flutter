@@ -10,11 +10,11 @@ class PaymentMethodModel extends PaymentMethodEntity {
   });
 
   factory fromMap(Map<String, dynamic> map) => PaymentMethodModel(
-    id: map['id'] ?? 0,
-    cardLast4: map['cardLast4'] ?? '',
-    cardBrand: map['cardBrand'] ?? '',
-    expiryDate: map['expiryDate'] ?? '',
-    isDefault: map['isDefault'] ?? false,
+    id: (map['id'] as int?) ?? 0,
+    cardLast4: (map['cardLast4'] as String?) ?? '',
+    cardBrand: (map['cardBrand'] as String?) ?? '',
+    expiryDate: (map['expiryDate'] as String?) ?? '',
+    isDefault: (map['isDefault'] as bool?) ?? false,
   );
 
   Map<String, dynamic> toMap() => {

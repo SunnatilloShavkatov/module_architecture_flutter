@@ -38,14 +38,12 @@ android {
         minSdk = 26
     }
 
-    android {
-        testOptions {
-            unitTests.all {
-                it.useJUnitPlatform()
-                it.testLogging.events("passed", "skipped", "failed", "standardOut", "standardError")
-                it.testLogging.showStandardStreams = true
-                it.outputs.upToDateWhen { false }
-            }
+    testOptions {
+        unitTests.all {
+            it.useJUnitPlatform()
+            it.testLogging.events("passed", "skipped", "failed", "standardOut", "standardError")
+            it.testLogging.showStandardStreams = true
+            it.outputs.upToDateWhen { false }
         }
     }
 }

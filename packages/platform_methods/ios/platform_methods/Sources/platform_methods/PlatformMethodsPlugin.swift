@@ -25,11 +25,8 @@ public final class PlatformMethodsPlugin: NSObject, FlutterPlugin, PlatformMetho
     }
 
     func getDeviceId() async throws -> String? {
-        let task = Task.detached(priority: .utility) { () throws -> String? in
-            try DeviceIDManager().getAppSetID()
-        }
         do {
-            return try await task.value
+            return try await DeviceIDManager().getAppSetID()
         } catch {
             throw PlatformMethodsError(
                 code: "UNAVAILABLE",

@@ -18,17 +18,17 @@ class HomeBusinessModel extends HomeBusinessEntity {
 
   factory fromMap(Map<String, dynamic> map) => HomeBusinessModel(
     id: '${map['id'] ?? ''}',
-    name: map['name'] ?? '',
-    rating: (map['rating'] is int) ? (map['rating'] as int).toDouble() : (map['rating'] ?? 0.0),
-    reviewCount: map['reviewCount'] ?? 0,
-    imageUrl: map['imageUrl'] ?? '',
-    distance: map['distance'] ?? 'N/A',
-    waitTime: map['waitTime'] ?? 'Unknown',
-    isOpen: map['isOpen'] ?? false,
-    description: map['description'] ?? '',
-    workingHours: map['workingHours'] ?? '9AM - 8PM',
-    phoneNumber: map['phoneNumber'] ?? '',
-    address: map['address'] ?? '',
+    name: (map['name'] as String?) ?? '',
+    rating: (map['rating'] is num) ? (map['rating'] as num).toDouble() : 0.0,
+    reviewCount: (map['reviewCount'] as int?) ?? 0,
+    imageUrl: (map['imageUrl'] as String?) ?? '',
+    distance: (map['distance'] as String?) ?? 'N/A',
+    waitTime: (map['waitTime'] as String?) ?? 'Unknown',
+    isOpen: (map['isOpen'] as bool?) ?? false,
+    description: (map['description'] as String?) ?? '',
+    workingHours: (map['workingHours'] as String?) ?? '9AM - 8PM',
+    phoneNumber: (map['phoneNumber'] as String?) ?? '',
+    address: (map['address'] as String?) ?? '',
   );
 
   Map<String, dynamic> toMap() => {

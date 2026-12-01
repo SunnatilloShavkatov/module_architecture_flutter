@@ -8,7 +8,7 @@ final class ServerException implements Exception {
   factory withException({required DioException error}) {
     int? statusCode;
     String? errorMessage;
-    final String? locale = error.requestOptions.headers['language'];
+    final String? locale = error.requestOptions.headers['language']?.toString();
     statusCode = error.response?.statusCode ?? 500;
     if (statusCode == 403 || statusCode == 401) {
       errorMessage = LocalizedMessages.instance.tr(LocalizationKeys.tokenExpired, locale: locale);
@@ -35,25 +35,22 @@ final class ServerException implements Exception {
       case DioExceptionType.badResponse:
         {
           if (statusCode == 500) {
-            if (error.response?.data is Map) {
-              errorMessage = (error.response!.data as Map<String, dynamic>)['description'];
+            if (error.response?.data case final Map<dynamic, dynamic> data) {
+              errorMessage = data['description']?.toString();
               return ServerException(message: errorMessage, statusCode: statusCode);
             }
             errorMessage = LocalizedMessages.instance.tr(LocalizationKeys.serverError, locale: locale);
-          } else if (error.response?.data is String) {
-            errorMessage = error.response!.data;
-          } else if (error.response?.data is Map<String, dynamic>) {
-            final Map<String, dynamic> data = error.response!.data;
-            if (data['errors'] is Map) {
-              final Map<String, dynamic> errors = data['errors'];
+          } else if (error.response?.data case final String data) {
+            errorMessage = data;
+          } else if (error.response?.data case final Map<String, dynamic> data) {
+            if (data['errors'] case final Map<dynamic, dynamic> errors) {
               if (errors.isNotEmpty) {
                 errorMessage = (errors['message'] ?? '').toString();
               }
-            } else if (data['errors'] is List) {
-              final List<dynamic> errors = data['errors'];
+            } else if (data['errors'] case final List<dynamic> errors) {
               if (errors.isNotEmpty) {
-                final Map<String, dynamic> first = errors.first;
-                errorMessage = first['message'].toString();
+                final first = errors.first;
+                errorMessage = first is Map ? first['message'].toString() : first.toString();
               }
             } else {
               errorMessage = LocalizedMessages.instance.tr(LocalizationKeys.somethingWrong, locale: locale);

@@ -46,7 +46,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
   core:
     path: ../../packages/core
   components:
@@ -59,7 +59,7 @@ dev_dependencies:
     sdk: flutter
   mocktail: ^1.0.5
   bloc_test: ^10.0.0
-  analysis_lints: ^1.1.0
+  analysis_lints: ^1.2.0
 
 flutter:
   uses-material-design: true

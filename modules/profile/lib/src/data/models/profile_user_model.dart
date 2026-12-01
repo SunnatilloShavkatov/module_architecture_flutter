@@ -13,14 +13,14 @@ class ProfileUserModel extends ProfileUserEntity {
   });
 
   factory fromMap(Map<String, dynamic> map) => ProfileUserModel(
-    id: map['userId'] ?? map['id'] ?? 0,
-    email: map['email'] ?? '',
-    firstName: map['firstName'] ?? '',
-    lastName: map['lastName'] ?? '',
-    role: map['role'] ?? 'CLIENT',
-    phone: map['phone'],
-    username: map['username'],
-    specialization: map['specialization'],
+    id: ((map['userId'] ?? map['id']) as int?) ?? 0,
+    email: (map['email'] as String?) ?? '',
+    firstName: (map['firstName'] as String?) ?? '',
+    lastName: (map['lastName'] as String?) ?? '',
+    role: (map['role'] as String?) ?? 'CLIENT',
+    phone: map['phone'] as String?,
+    username: map['username'] as String?,
+    specialization: map['specialization'] as String?,
   );
 
   Map<String, dynamic> toMap() => {

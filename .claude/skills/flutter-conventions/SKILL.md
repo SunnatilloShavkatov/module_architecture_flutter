@@ -33,7 +33,7 @@ modules/<module>/lib/src/
 
 # Hard Bans — Zero Tolerance
 
-| ❌ Don't write                                   | ✅ Write                                                                         | Reason                                                              |
+| ❌ Don't write                                  | ✅ Write                                                                        | Reason                                                              |
 |-------------------------------------------------|---------------------------------------------------------------------------------|---------------------------------------------------------------------|
 | `package:flutter/material.dart`                 | `package:material_ui/material_ui.dart` and `package:components/components.dart` | Architecture standard (`arch-guard`)                                |
 | `Navigator.push/pop`, `MaterialPageRoute`       | `context.pushNamed(...)`, `context.pop(value)`                                  | go_router navigation                                                |
@@ -67,17 +67,17 @@ Exception is a last resort — first try to fit the code to the rule.
 
 # Naming and Class Modifiers
 
-| What          | Rule                     | Example                     |
-|---------------|--------------------------|-----------------------------|
-| file / folder | snake_case               | `notifications_page.dart`   |
-| class         | PascalCase               | `NotificationsBloc`         |
-| private field | `_camelCase`             | `_getNotifications`         |
-| event         | `<Verb><Noun>Event`      | `GetNotificationsEvent`     |
-| state         | `<Noun><Status>State`    | `NotificationsLoadingState` |
-| handler       | `_<verb><target>Handler` | `_getNotificationsHandler`  |
-| usecase       | `<Verb><Noun>`           | `GetNotifications`          |
-| repository    | `<Noun>Repository`       | `NotificationsRepository`   |
-| api paths     | `<Module>ApiPaths`       | `NotificationsApiPaths`     |
+| What          | Rule                                                        | Example                               |
+|---------------|-------------------------------------------------------------|---------------------------------------|
+| file / folder | snake_case                                                  | `notifications_page.dart`             |
+| class         | PascalCase                                                  | `NotificationsBloc`                   |
+| private field | `_camelCase`                                                | `_getNotifications`                   |
+| event         | `<Feature><Verb>Event` (notifications: `<Verb><Noun>Event`) | `HomeLoadEvent`, `ProfileUpdateEvent` |
+| state         | `<Noun><Status>State`                                       | `NotificationsLoadingState`           |
+| handler       | `_<verb><target>Handler`                                    | `_getNotificationsHandler`            |
+| usecase       | `<Verb><Noun>`                                              | `GetNotifications`                    |
+| repository    | `<Noun>Repository`                                          | `NotificationsRepository`             |
+| api paths     | `<Module>ApiPaths`                                          | `NotificationsApiPaths`               |
 
 - `sealed class`: Event and State roots (and subfamilies).
 - `final class`: implementations (`*Impl`), BLOC, Router, Container, Injection, Interactor, Args, `*Params`, `*ApiPaths`.

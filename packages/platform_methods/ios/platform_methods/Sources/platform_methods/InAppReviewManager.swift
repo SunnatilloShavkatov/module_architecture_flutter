@@ -44,22 +44,17 @@ final class InAppReviewManager {
             )
         }
 
-        guard let url = candidateUrls.first(where: { UIApplication.shared.canOpenURL($0) }) else {
-            throw PlatformMethodsError(
-                code: "STORE_LISTING_UNAVAILABLE",
-                message: "App Store listing is unavailable",
-                details: candidateUrls.map(\.absoluteString).joined(separator: ", ")
-            )
+        for url in candidateUrls {
+            if await UIApplication.shared.open(url, options: [:]) {
+                return
+            }
         }
 
-        let didOpen = await UIApplication.shared.open(url, options: [:])
-        guard didOpen else {
-            throw PlatformMethodsError(
-                code: "STORE_LISTING_OPEN_FAILED",
-                message: "Failed to open App Store listing",
-                details: url.absoluteString
-            )
-        }
+        throw PlatformMethodsError(
+            code: "STORE_LISTING_OPEN_FAILED",
+            message: "Failed to open App Store listing",
+            details: candidateUrls.map(\.absoluteString).joined(separator: ", ")
+        )
     }
 
     private func activeWindowScene() -> UIWindowScene? {

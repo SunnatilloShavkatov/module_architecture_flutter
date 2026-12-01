@@ -60,7 +60,7 @@ final class LocalSourceImpl implements LocalSource {
   }
 
   @override
-  String? get locale => _systemBox.get(StorageKeys.locale);
+  String? get locale => _systemBox.get(StorageKeys.locale) as String?;
 
   @override
   ThemeMode get themeMode => switch (_systemBox.get(StorageKeys.themeMode)) {
@@ -89,7 +89,7 @@ final class LocalSourceImpl implements LocalSource {
   }
 
   @override
-  String get firstName => _systemBox.get(StorageKeys.firstname, defaultValue: '');
+  String get firstName => (_systemBox.get(StorageKeys.firstname, defaultValue: '') as String?) ?? '';
 
   @override
   Future<void> setPhone(String phone) async {
@@ -97,7 +97,7 @@ final class LocalSourceImpl implements LocalSource {
   }
 
   @override
-  String get phone => _systemBox.get(StorageKeys.phone, defaultValue: '');
+  String get phone => (_systemBox.get(StorageKeys.phone, defaultValue: '') as String?) ?? '';
 
   @override
   Future<void> setUserId(int userId) async {
@@ -105,7 +105,7 @@ final class LocalSourceImpl implements LocalSource {
   }
 
   @override
-  int get userId => _systemBox.get(StorageKeys.userId, defaultValue: 0);
+  int get userId => (_systemBox.get(StorageKeys.userId, defaultValue: 0) as int?) ?? 0;
 
   @override
   Future<void> setValue<T>({required String key, required T? value}) async {
@@ -115,7 +115,7 @@ final class LocalSourceImpl implements LocalSource {
   }
 
   @override
-  T? getValue<T>({required String key}) => _systemBox.get(key, defaultValue: null);
+  T? getValue<T>({required String key}) => _systemBox.get(key, defaultValue: null) as T?;
 
   @override
   Future<void> removeValue({required String key}) async {

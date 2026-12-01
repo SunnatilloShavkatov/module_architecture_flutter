@@ -14,16 +14,16 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.3
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
   # di
   get_it: ^9.3.0
   # equatable
   equatable: ^3.0.0
   # state
   rxdart: ^0.28.0
-  flutter_bloc: ^9.1.1
+  flutter_bloc: ^9.1.2
   # hive
-  hive_ce: ^2.23.3
+  hive_ce: ^2.24.0
   flutter_secure_storage: ^11.2.0
   # path
   path_provider: ^2.1.6
@@ -32,8 +32,8 @@ dependencies:
   # url launchers
   url_launcher: ^6.3.3
   # otp autofill
+  smart_auth: ^4.0.1
   flutter_pinput: ^2.0.4
-  smart_auth: ^4.0.0
   # connectivity plus
   connectivity_plus: ^7.3.2
   # package info
@@ -44,12 +44,12 @@ dependencies:
   firebase_messaging: ^17.1.0
   firebase_remote_config: ^7.1.0
   # local notification
-  flutter_local_notifications: ^23.0.3
+  flutter_local_notifications: ^23.0.4
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  analysis_lints: ^1.1.0
+  analysis_lints: ^1.2.0
   mocktail: ^1.0.5
 
 flutter:

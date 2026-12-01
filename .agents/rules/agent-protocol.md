@@ -9,8 +9,8 @@
 - Default sandbox: `BypassSandbox: false`. Only request bypass when network access is needed.
 - Don't chain commands with `&&` into a long sequence — one prefix-matchable, single-purpose command.
 - **Banned commands (during a turn):** `flutter analyze`, `dart analyze`, `flutter test`,
-  `flutter pub get`, `flutter clean`, `flutter build`, `dart format ./`, `dart fix --apply`.
-  Quality gate: guard → pre-commit → CI (`AGENTS.md` §7). If needed:
+  `dart test`, `flutter pub get`, `flutter clean`, `flutter build`, `dart format ./`, `dart fix --apply`.
+  Quality gate: guard → `./scripts/verify.sh` / pre-commit → CI (`AGENTS.md` §7). If needed:
   `bash scripts/arch_guard_scan.sh --changed` (~1 s).
 
 ## 2. Editing files (`replace_file_content`)

@@ -27,7 +27,7 @@ abstract class PlatformMethodsPlatform extends PlatformInterface {
   }
 
   Future<String?> getDeviceId() {
-    throw UnimplementedError('getId() has not been implemented.');
+    throw UnimplementedError('getDeviceId() has not been implemented.');
   }
 
   Future<bool> isReviewAvailable() {

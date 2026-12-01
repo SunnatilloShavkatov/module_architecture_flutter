@@ -9,26 +9,17 @@ import 'dart:typed_data' show Float64List, Int32List, Int64List;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, internal, protected, visibleForTesting;
-import './messages.g.dart'
-    if (dart.library.ffi) './messages.native_interop.g.dart'
-    as pigeon_native;
 
-Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
-}) {
+import './messages.g.dart' if (dart.library.ffi) './messages.native_interop.g.dart' as pigeon_native;
+
+Object? _extractReplyValueOrThrow(List<Object?>? replyList, String channelName, {required bool isNullValid}) {
   if (replyList == null) {
     throw PlatformException(
       code: 'channel-error',
       message: 'Unable to establish connection on channel: "$channelName".',
     );
   } else if (replyList.length > 1) {
-    throw PlatformException(
-      code: replyList[0]! as String,
-      message: replyList[1] as String?,
-      details: replyList[2],
-    );
+    throw PlatformException(code: replyList[0]! as String, message: replyList[1] as String?, details: replyList[2]);
   } else if (!isNullValid && (replyList.isNotEmpty && replyList[0] == null)) {
     throw PlatformException(
       code: 'null-error',
@@ -37,8 +28,6 @@ Object? _extractReplyValueOrThrow(
   }
   return replyList.firstOrNull;
 }
-
-
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -69,11 +58,8 @@ const String defaultInstanceName = 'PigeonDefaultClassName32uh4ui3lh445uh4h3l2l4
 PlatformMethodsHostApiForNativeInterop? pigeon_getInstance_PlatformMethodsHostApi({
   String channelName = defaultInstanceName,
 }) {
-  throw UnsupportedError(
-    'Native Interop is not supported on this platform. Use PlatformMethodsHostApi instead.',
-  );
+  throw UnsupportedError('Native Interop is not supported on this platform. Use PlatformMethodsHostApi instead.');
 }
-
 
 abstract class PlatformMethodsHostApiForNativeInterop {
   /// Returns instance of PlatformMethodsHostApiForNativeInterop with specified [channelName] if one has been registered.
@@ -96,14 +82,12 @@ class PlatformMethodsHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   PlatformMethodsHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      PlatformMethodsHostApiForNativeInterop? nativeInteropApi,
-  })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '',
-  _nativeInteropApi = nativeInteropApi;
-
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+    PlatformMethodsHostApiForNativeInterop? nativeInteropApi,
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '',
+       _nativeInteropApi = nativeInteropApi;
 
   /// Creates an instance of [PlatformMethodsHostApi] that requests an instance of
   /// [PlatformMethodsHostApiForNativeInterop] from the host platform with a matching instance name
@@ -119,8 +103,7 @@ class PlatformMethodsHostApi {
         'Native Interop is not supported on this platform. Use the default constructor of PlatformMethodsHostApi instead.',
       );
     }
-    final PlatformMethodsHostApiForNativeInterop? nativeInteropApi =
-        PlatformMethodsHostApiForNativeInterop.getInstance(
+    final PlatformMethodsHostApiForNativeInterop? nativeInteropApi = PlatformMethodsHostApiForNativeInterop.getInstance(
       channelName: messageChannelSuffix.isEmpty ? defaultInstanceName : messageChannelSuffix,
     );
     if (nativeInteropApi == null) {
@@ -146,7 +129,8 @@ class PlatformMethodsHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.isEmulator();
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.platform_methods.PlatformMethodsHostApi.isEmulator$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_methods.PlatformMethodsHostApi.isEmulator$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -155,11 +139,10 @@ class PlatformMethodsHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 
@@ -167,7 +150,8 @@ class PlatformMethodsHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.getDeviceId();
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.platform_methods.PlatformMethodsHostApi.getDeviceId$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_methods.PlatformMethodsHostApi.getDeviceId$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -176,11 +160,10 @@ class PlatformMethodsHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as String?;
   }
 
@@ -188,7 +171,8 @@ class PlatformMethodsHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.isReviewAvailable();
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.platform_methods.PlatformMethodsHostApi.isReviewAvailable$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_methods.PlatformMethodsHostApi.isReviewAvailable$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -197,11 +181,10 @@ class PlatformMethodsHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 
@@ -209,7 +192,8 @@ class PlatformMethodsHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.requestReview();
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.platform_methods.PlatformMethodsHostApi.requestReview$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_methods.PlatformMethodsHostApi.requestReview$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -217,19 +201,15 @@ class PlatformMethodsHostApi {
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> openStoreListing(String? appStoreId) async {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.openStoreListing(appStoreId);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.platform_methods.PlatformMethodsHostApi.openStoreListing$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_methods.PlatformMethodsHostApi.openStoreListing$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -237,11 +217,6 @@ class PlatformMethodsHostApi {
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[appStoreId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 }

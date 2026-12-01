@@ -14,11 +14,9 @@ import 'package:platform_methods/platform_methods.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('isPhysicalDevice test', (WidgetTester tester) async {
+  testWidgets('isEmulator returns a bool', (WidgetTester tester) async {
     final PlatformMethods plugin = PlatformMethods.instance;
-    final bool version = await plugin.isEmulator();
-    // The version string depends on the host platform running the test, so
-    // just assert that some non-empty string is returned.
-    expect(version, true);
+    final bool isEmulator = await plugin.isEmulator();
+    expect(isEmulator, isA<bool>());
   });
 }

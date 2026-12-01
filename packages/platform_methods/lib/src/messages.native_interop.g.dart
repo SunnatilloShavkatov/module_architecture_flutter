@@ -13,6 +13,7 @@ import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:jni/jni.dart';
 import 'package:objective_c/objective_c.dart';
+
 import './messages.g.dart';
 import './messages.g.ffi.dart' as ffi_bridge;
 import './messages.g.jni.dart' as jni_bridge;
@@ -99,9 +100,7 @@ class _PigeonJniCodec {
   static JObject get _kotlinUnit {
     final JClass unitClass = JClass.forName('kotlin/Unit');
     try {
-      return unitClass
-          .staticFieldId('INSTANCE', 'Lkotlin/Unit;')
-          .get(unitClass, JObject.type);
+      return unitClass.staticFieldId('INSTANCE', 'Lkotlin/Unit;').get(unitClass, JObject.type);
     } finally {
       unitClass.release();
     }
@@ -160,10 +159,8 @@ class _PigeonJniCodec {
         entryValue?.release();
       }
       return res;
-    
-    
     } else {
-    throw ArgumentError.value(value);
+      throw ArgumentError.value(value);
     }
   }
 
@@ -188,34 +185,25 @@ class _PigeonJniCodec {
       return _int64ListToJni(value) as T;
     } else if (value is Float64List) {
       return _float64ListToJni(value) as T;
-    
     } else if (value is List<Object>) {
       return value.map<JObject>((e) => writeValue<JObject>(e)).toJList() as T;
     } else if (value is List) {
       return value.map<JObject?>((e) => writeValue<JObject?>(e)).toJList() as T;
-    
     } else if (value is Map<Object, Object>) {
-      return value
-          .map<JObject, JObject>((k, v) =>
-              MapEntry(writeValue<JObject>(k), writeValue<JObject>(v)))
-          .toJMap() as T;
+      return value.map<JObject, JObject>((k, v) => MapEntry(writeValue<JObject>(k), writeValue<JObject>(v))).toJMap()
+          as T;
     } else if (value is Map<Object, Object?>) {
-      return value
-          .map<JObject, JObject?>((k, v) =>
-              MapEntry(writeValue<JObject>(k), writeValue<JObject?>(v)))
-          .toJMap() as T;
+      return value.map<JObject, JObject?>((k, v) => MapEntry(writeValue<JObject>(k), writeValue<JObject?>(v))).toJMap()
+          as T;
     } else if (value is Map) {
       return value
-          .map<JObject?, JObject?>((k, v) =>
-              MapEntry(writeValue<JObject?>(k), writeValue<JObject?>(v)))
-          .toJMap() as T;
-    
-    
+              .map<JObject?, JObject?>((k, v) => MapEntry(writeValue<JObject?>(k), writeValue<JObject?>(v)))
+              .toJMap()
+          as T;
     } else {
-    throw ArgumentError.value(value);
+      throw ArgumentError.value(value);
     }
   }
-    
 }
 
 // ignore: unused_element
@@ -237,7 +225,6 @@ class _PigeonJniBuffers {
   }
 }
 
-
 // ignore: unused_element
 class _PigeonFfiCodec {
   static Object? readTypedData(ffi_bridge.MessagesPigeonTypedData? value) {
@@ -254,7 +241,6 @@ class _PigeonFfiCodec {
       } else if (type == bool) {
         return numValue.boolValue;
       }
-      
 
       return numValue.longValue;
     } else if (NSString.isA(value)) {
@@ -279,16 +265,12 @@ class _PigeonFfiCodec {
       return res;
     } else if (ffi_bridge.MessagesNumberWrapper.isA(value)) {
       return _convertNumberWrapperToDart(ffi_bridge.MessagesNumberWrapper.as(value));
-    
     } else {
-    throw ArgumentError.value(value);
+      throw ArgumentError.value(value);
     }
   }
 
-  static T writeValue<T extends ObjCObject?>(
-    Object? value, {
-    bool generic = false,
-  }) {
+  static T writeValue<T extends ObjCObject?>(Object? value, {bool generic = false}) {
     if (value == null) {
       if (_isTypeOrNullableType<T>(ObjCObject) || _isTypeOrNullableType<T>(NSObject)) {
         return ffi_bridge.MessagesPigeonInternalNull() as T;
@@ -296,45 +278,35 @@ class _PigeonFfiCodec {
       return null as T;
     }
     if (value is bool) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithLong(value ? 1 : 0)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithLong(value ? 1 : 0)) as T;
     } else if (value is double) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithDouble(value)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithDouble(value)) as T;
       // ignore: avoid_double_and_int_checks
     } else if (value is int) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithLong(value)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithLong(value)) as T;
     } else if (value is Enum) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithLong(value.index)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithLong(value.index)) as T;
     } else if (value is String) {
       return NSString(value) as T;
     } else if (value is TypedData) {
       return _toPigeonTypedData(value) as T;
-    
     } else if (value is List) {
       final NSMutableArray res = NSMutableArray();
       for (final Object? entry in value) {
-        res.addObject(entry == null
-            ? ffi_bridge.MessagesPigeonInternalNull()
-            : writeValue(entry, generic: true));
+        res.addObject(entry == null ? ffi_bridge.MessagesPigeonInternalNull() : writeValue(entry, generic: true));
       }
       return res as T;
-    
     } else if (value is Map) {
       final NSMutableDictionary res = NSMutableDictionary();
       for (final MapEntry<Object?, Object?> entry in value.entries) {
-        res.setObject(writeValue(entry.value, generic: true), forKey: NSCopying.as(writeValue(entry.key, generic: true)));
+        res.setObject(
+          writeValue(entry.value, generic: true),
+          forKey: NSCopying.as(writeValue(entry.key, generic: true)),
+        );
       }
       return res as T;
-    
     } else {
-    throw ArgumentError.value(value);
+      throw ArgumentError.value(value);
     }
   }
 }
@@ -344,14 +316,8 @@ NSData _typedDataToNSData(TypedData value) {
   final int lengthInBytes = value.lengthInBytes;
   // `malloc(0)` may return null, which `NSData` can't own.
   final Pointer<Uint8> bytes = malloc<Uint8>(lengthInBytes == 0 ? 1 : lengthInBytes);
-  bytes
-      .asTypedList(lengthInBytes)
-      .setAll(0, value.buffer.asUint8List(value.offsetInBytes, lengthInBytes));
-  return NSData.dataWithBytesNoCopy$1(
-    bytes.cast<Void>(),
-    length: lengthInBytes,
-    freeWhenDone: true,
-  );
+  bytes.asTypedList(lengthInBytes).setAll(0, value.buffer.asUint8List(value.offsetInBytes, lengthInBytes));
+  return NSData.dataWithBytesNoCopy$1(bytes.cast<Void>(), length: lengthInBytes, freeWhenDone: true);
 }
 
 ffi_bridge.MessagesPigeonTypedData _toPigeonTypedData(TypedData value) {
@@ -363,13 +329,8 @@ ffi_bridge.MessagesPigeonTypedData _toPigeonTypedData(TypedData value) {
     Float64List() => 4,
     _ => throw ArgumentError.value(value),
   };
-  return ffi_bridge.MessagesPigeonTypedData.alloc().initWithData(
-    _typedDataToNSData(value),
-    type: type,
-  );
+  return ffi_bridge.MessagesPigeonTypedData.alloc().initWithData(_typedDataToNSData(value), type: type);
 }
-
-
 
 Object? _getValueFromPigeonTypedData(ffi_bridge.MessagesPigeonTypedData value) {
   final NSData data = value.data;
@@ -389,25 +350,16 @@ Object? _getValueFromPigeonTypedData(ffi_bridge.MessagesPigeonTypedData value) {
     final Pointer<Void> bytes = data.bytes;
     return switch (value.type) {
       0 => Uint8List.fromList(bytes.cast<Uint8>().asTypedList(lengthInBytes)),
-      1 => Int32List.fromList(
-        bytes.cast<Int32>().asTypedList(lengthInBytes ~/ 4),
-      ),
-      2 => Int64List.fromList(
-        bytes.cast<Int64>().asTypedList(lengthInBytes ~/ 8),
-      ),
-      3 => Float32List.fromList(
-        bytes.cast<Float>().asTypedList(lengthInBytes ~/ 4),
-      ),
-      4 => Float64List.fromList(
-        bytes.cast<Double>().asTypedList(lengthInBytes ~/ 8),
-      ),
+      1 => Int32List.fromList(bytes.cast<Int32>().asTypedList(lengthInBytes ~/ 4)),
+      2 => Int64List.fromList(bytes.cast<Int64>().asTypedList(lengthInBytes ~/ 8)),
+      3 => Float32List.fromList(bytes.cast<Float>().asTypedList(lengthInBytes ~/ 4)),
+      4 => Float64List.fromList(bytes.cast<Double>().asTypedList(lengthInBytes ~/ 8)),
       _ => throw ArgumentError.value(value),
     };
   } finally {
     dataRef.release();
   }
 }
-    
 
 // ignore: unused_element
 class _PigeonFfiBuffers {
@@ -442,7 +394,6 @@ class _PigeonFfiBuffers {
   }
 }
 
-
 Object? _convertNumberWrapperToDart(ffi_bridge.MessagesNumberWrapper value) {
   switch (value.type) {
     case 1:
@@ -455,6 +406,7 @@ Object? _convertNumberWrapperToDart(ffi_bridge.MessagesNumberWrapper value) {
       throw ArgumentError.value(value);
   }
 }
+
 ffi_bridge.MessagesNumberWrapper _convertToFfiNumberWrapper(Object value) {
   switch (value) {
     case int _:
@@ -462,11 +414,15 @@ ffi_bridge.MessagesNumberWrapper _convertToFfiNumberWrapper(Object value) {
     case double _:
       return ffi_bridge.MessagesNumberWrapper.alloc().initWithNumber(NSNumber.alloc().initWithDouble(value), type: 2);
     case bool _:
-      return ffi_bridge.MessagesNumberWrapper.alloc().initWithNumber(NSNumber.alloc().initWithLong(value ? 1 : 0), type: 3);
+      return ffi_bridge.MessagesNumberWrapper.alloc().initWithNumber(
+        NSNumber.alloc().initWithLong(value ? 1 : 0),
+        type: 3,
+      );
     default:
       throw ArgumentError.value(value);
   }
 }
+
 bool _isType<T>(Type t) => T == t;
 bool _isTypeOrNullableType<T>(Type t) => _isType<T>(t) || _isType<T?>(t);
 
@@ -495,14 +451,11 @@ void _throwIfFfiError(ffi_bridge.PlatformMethodsError error) {
   }
 }
 
-PlatformException _wrapFfiError(ffi_bridge.PlatformMethodsError error) =>
-    PlatformException(
-      code: error.code!.toDartString(),
-      message: error.message?.toDartString(),
-      details: NSString.isA(error.details)
-          ? error.details!.toDartString()
-          : error.details,
-    );
+PlatformException _wrapFfiError(ffi_bridge.PlatformMethodsError error) => PlatformException(
+  code: error.code!.toDartString(),
+  message: error.message?.toDartString(),
+  details: NSString.isA(error.details) ? error.details!.toDartString() : error.details,
+);
 
 void _reportFfiError(ffi_bridge.PlatformMethodsError errorOut, Object e) {
   if (e is PlatformException) {
@@ -526,23 +479,19 @@ PlatformException _wrapJniException(JThrowable e) {
       stacktrace: e.javaStackTrace,
     );
   }
-  return PlatformException(
-    code: 'PlatformException',
-    message: e.message,
-    details: e,
-    stacktrace: e.javaStackTrace,
-  );
+  return PlatformException(code: 'PlatformException', message: e.message, details: e, stacktrace: e.javaStackTrace);
 }
-
-
 
 PlatformMethodsHostApiForNativeInterop? pigeon_getInstance_PlatformMethodsHostApi({
   String channelName = defaultInstanceName,
 }) => _PlatformMethodsHostApiForNativeInterop.getInstance(channelName: channelName);
 
-
 class _PlatformMethodsHostApiForNativeInterop implements PlatformMethodsHostApiForNativeInterop {
-  _PlatformMethodsHostApiForNativeInterop._withRegistrar({jni_bridge.PlatformMethodsHostApiRegistrar? jniApi, ffi_bridge.PlatformMethodsHostApiSetup? ffiApi}) : _jniApi = jniApi, _ffiApi = ffiApi;
+  _PlatformMethodsHostApiForNativeInterop._withRegistrar({
+    jni_bridge.PlatformMethodsHostApiRegistrar? jniApi,
+    ffi_bridge.PlatformMethodsHostApiSetup? ffiApi,
+  }) : _jniApi = jniApi,
+       _ffiApi = ffiApi;
 
   /// Returns instance of PlatformMethodsHostApiForNativeInterop with specified [channelName] if one has been registered.
   ///
@@ -574,11 +523,12 @@ class _PlatformMethodsHostApiForNativeInterop implements PlatformMethodsHostApiF
       return _PlatformMethodsHostApiForNativeInterop._withRegistrar(jniApi: link);
     } else if (Platform.isIOS || Platform.isMacOS) {
       final int? engineId = PlatformDispatcher.instance.engineId;
-      final ffi_bridge.PlatformMethodsHostApiSetup? link = ffi_bridge.PlatformMethodsHostApiSetup.pigeonResolveInstanceWithEngineId(
-        engineId ?? _pigeonNoEngineKey,
-        affinityKey: _pigeonEngineAffinity ?? _pigeonNoEngineKey,
-        name: NSString(channelName),
-      );
+      final ffi_bridge.PlatformMethodsHostApiSetup? link =
+          ffi_bridge.PlatformMethodsHostApiSetup.pigeonResolveInstanceWithEngineId(
+            engineId ?? _pigeonNoEngineKey,
+            affinityKey: _pigeonEngineAffinity ?? _pigeonNoEngineKey,
+            name: NSString(channelName),
+          );
       if (link == null) {
         _throwNoInstanceError(channelName);
       }
@@ -606,13 +556,16 @@ class _PlatformMethodsHostApiForNativeInterop implements PlatformMethodsHostApiF
       } else if (_ffiApi != null) {
         final pigeonVar_error = ffi_bridge.PlatformMethodsError();
         final Completer<bool> pigeonVar_completer = Completer<bool>();
-        _ffiApi.isEmulatorWithWrappedError(pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSNumber.listener((NSNumber? pigeonVar_res) {
-          if (pigeonVar_error.code != null) {
-            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-          } else {
-            pigeonVar_completer.complete(pigeonVar_res!.boolValue);
-          }
-        }));
+        _ffiApi.isEmulatorWithWrappedError(
+          pigeonVar_error,
+          completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSNumber.listener((NSNumber? pigeonVar_res) {
+            if (pigeonVar_error.code != null) {
+              pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+            } else {
+              pigeonVar_completer.complete(pigeonVar_res!.boolValue);
+            }
+          }),
+        );
         return await pigeonVar_completer.future;
       } else {
         throw Exception('No JNI or FFI api available');
@@ -631,13 +584,16 @@ class _PlatformMethodsHostApiForNativeInterop implements PlatformMethodsHostApiF
       } else if (_ffiApi != null) {
         final pigeonVar_error = ffi_bridge.PlatformMethodsError();
         final Completer<String?> pigeonVar_completer = Completer<String?>();
-        _ffiApi.getDeviceIdWithWrappedError(pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSString.listener((NSString? pigeonVar_res) {
-          if (pigeonVar_error.code != null) {
-            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-          } else {
-            pigeonVar_completer.complete(pigeonVar_res?.toDartString());
-          }
-        }));
+        _ffiApi.getDeviceIdWithWrappedError(
+          pigeonVar_error,
+          completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSString.listener((NSString? pigeonVar_res) {
+            if (pigeonVar_error.code != null) {
+              pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+            } else {
+              pigeonVar_completer.complete(pigeonVar_res?.toDartString());
+            }
+          }),
+        );
         return await pigeonVar_completer.future;
       } else {
         throw Exception('No JNI or FFI api available');
@@ -656,13 +612,16 @@ class _PlatformMethodsHostApiForNativeInterop implements PlatformMethodsHostApiF
       } else if (_ffiApi != null) {
         final pigeonVar_error = ffi_bridge.PlatformMethodsError();
         final Completer<bool> pigeonVar_completer = Completer<bool>();
-        _ffiApi.isReviewAvailableWithWrappedError(pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSNumber.listener((NSNumber? pigeonVar_res) {
-          if (pigeonVar_error.code != null) {
-            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-          } else {
-            pigeonVar_completer.complete(pigeonVar_res!.boolValue);
-          }
-        }));
+        _ffiApi.isReviewAvailableWithWrappedError(
+          pigeonVar_error,
+          completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSNumber.listener((NSNumber? pigeonVar_res) {
+            if (pigeonVar_error.code != null) {
+              pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+            } else {
+              pigeonVar_completer.complete(pigeonVar_res!.boolValue);
+            }
+          }),
+        );
         return await pigeonVar_completer.future;
       } else {
         throw Exception('No JNI or FFI api available');
@@ -681,13 +640,16 @@ class _PlatformMethodsHostApiForNativeInterop implements PlatformMethodsHostApiF
       } else if (_ffiApi != null) {
         final pigeonVar_error = ffi_bridge.PlatformMethodsError();
         final Completer<void> pigeonVar_completer = Completer<void>();
-        _ffiApi.requestReviewWithWrappedError(pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid.listener(() {
-          if (pigeonVar_error.code != null) {
-            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-          } else {
-            pigeonVar_completer.complete();
-          }
-        }));
+        _ffiApi.requestReviewWithWrappedError(
+          pigeonVar_error,
+          completionHandler: ffi_bridge.ObjCBlock_ffiVoid.listener(() {
+            if (pigeonVar_error.code != null) {
+              pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+            } else {
+              pigeonVar_completer.complete();
+            }
+          }),
+        );
         return await pigeonVar_completer.future;
       } else {
         throw Exception('No JNI or FFI api available');
@@ -711,13 +673,17 @@ class _PlatformMethodsHostApiForNativeInterop implements PlatformMethodsHostApiF
       } else if (_ffiApi != null) {
         final pigeonVar_error = ffi_bridge.PlatformMethodsError();
         final Completer<void> pigeonVar_completer = Completer<void>();
-        _ffiApi.openStoreListingWithAppStoreId(appStoreId == null ? null : NSString(appStoreId), wrappedError: pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid.listener(() {
-          if (pigeonVar_error.code != null) {
-            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-          } else {
-            pigeonVar_completer.complete();
-          }
-        }));
+        _ffiApi.openStoreListingWithAppStoreId(
+          appStoreId == null ? null : NSString(appStoreId),
+          wrappedError: pigeonVar_error,
+          completionHandler: ffi_bridge.ObjCBlock_ffiVoid.listener(() {
+            if (pigeonVar_error.code != null) {
+              pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+            } else {
+              pigeonVar_completer.complete();
+            }
+          }),
+        );
         return await pigeonVar_completer.future;
       } else {
         throw Exception('No JNI or FFI api available');
@@ -726,5 +692,4 @@ class _PlatformMethodsHostApiForNativeInterop implements PlatformMethodsHostApiF
       throw _wrapJniException(e);
     }
   }
-
 }

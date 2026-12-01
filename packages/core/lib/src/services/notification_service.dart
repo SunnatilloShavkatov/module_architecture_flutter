@@ -117,11 +117,13 @@ final class NotificationService {
     if (isIOS) {
       return;
     }
-    if (message.data.containsKey('title') && message.data.containsKey('body')) {
+    final body = message.data['body']?.toString();
+    final title = message.data['title']?.toString();
+    if (title != null && body != null) {
       await _notifications.show(
+        body: body,
+        title: title,
         id: message.hashCode,
-        title: message.data['title'],
-        body: message.data['body'],
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             _channel.id,
@@ -131,7 +133,7 @@ final class NotificationService {
             icon: '@mipmap/ic_launcher',
             channelDescription: _channel.description,
             visibility: NotificationVisibility.public,
-            styleInformation: BigTextStyleInformation(message.data['body'] ?? '', contentTitle: message.data['title']),
+            styleInformation: BigTextStyleInformation(body, contentTitle: title),
           ),
           iOS: const DarwinNotificationDetails(
             sound: 'default',

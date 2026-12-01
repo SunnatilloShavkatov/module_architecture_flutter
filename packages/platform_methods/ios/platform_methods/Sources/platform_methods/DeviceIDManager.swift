@@ -6,7 +6,7 @@ class DeviceIDManager {
 
     private struct Constants {
         static let deviceIdKey = "app_set_id"
-        static let defaultBundleId = "uz.englify.englify"
+        static let defaultBundleId = "uz.plugin.platform_methods"
     }
 
     enum DeviceIDError: Error {
@@ -15,25 +15,34 @@ class DeviceIDManager {
         case keychainReadFailed
     }
 
-    func getAppSetID() throws -> String {
+    func getAppSetID() async throws -> String {
         let service = Bundle.main.bundleIdentifier ?? Constants.defaultBundleId
 
-        if let storedID = try? keychainRead(service: service, key: Constants.deviceIdKey), !storedID.isEmpty {
+        let storedID = await Task.detached(priority: .utility) {
+            self.keychainRead(service: service, key: Constants.deviceIdKey)
+        }.value
+        if let storedID, !storedID.isEmpty {
             return storedID
         }
 
-        guard let vendorId = UIDevice.current.identifierForVendor?.uuidString else {
+        let vendorId = await MainActor.run {
+            UIDevice.current.identifierForVendor?.uuidString
+        }
+        guard let vendorId else {
             throw DeviceIDError.vendorIdUnavailable
         }
 
-        if keychainWrite(service: service, key: Constants.deviceIdKey, value: vendorId) {
+        let saved = await Task.detached(priority: .utility) {
+            self.keychainWrite(service: service, key: Constants.deviceIdKey, value: vendorId)
+        }.value
+        if saved {
             return vendorId
         } else {
             throw DeviceIDError.keychainSaveFailed
         }
     }
 
-    private func keychainRead(service: String, key: String) throws -> String? {
+    private func keychainRead(service: String, key: String) -> String? {
         let query: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
@@ -52,13 +61,16 @@ class DeviceIDManager {
 
     private func keychainWrite(service: String, key: String, value: String) -> Bool {
         guard let data = value.data(using: .utf8) else { return false }
-        let query: [CFString: Any] = [
+        let baseQuery: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
             kSecAttrAccount: key,
-            kSecValueData: data,
         ]
-        SecItemDelete(query as CFDictionary)
-        return SecItemAdd(query as CFDictionary, nil) == errSecSuccess
+        SecItemDelete(baseQuery as CFDictionary)
+
+        var addQuery = baseQuery
+        addQuery[kSecValueData] = data
+        addQuery[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        return SecItemAdd(addQuery as CFDictionary, nil) == errSecSuccess
     }
 }

@@ -269,7 +269,7 @@ Other modules only have a bloc test.
 
 ## 10. No example in the code — no rule in this file either
 
-The following are described in `CLAUDE.md` but have **0 examples** in the code. They are therefore
+The following are planned patterns that have **0 examples** in the code. They are therefore
 not written as a rule here and guard does not check them:
 
 `presentation/*/widgets/` folder · `ModuleInteractor` implementation · `WidgetFactory<T>`
@@ -285,24 +285,18 @@ Update this file once the first example appears.
   `*UseCase` suffix (0/11 in code), `datasources/` + `repositories/` + `pages/` folders
   (code uses `datasource/`, `repo|repository/`, no `pages/` at all). **Removed.**
 
-- **`CLAUDE.md`** — 4 conflict points aligned to this file:
+- **`CLAUDE.md` / `SKILL.md`** — legacy `CLAUDE.md` was later slimmed to a pointer to `AGENTS.md`,
+  and the 4 conflict points were aligned to this file:
 
-  | §   | Before                                                  | Now                                                                                            | Evidence                                      |
-  |-----|---------------------------------------------------------|------------------------------------------------------------------------------------------------|-----------------------------------------------|
-  | §2  | verb-first event name (`GetXxxEvent`)                   | `<Feature><Verb>Event`                                                                         | 8/9 in code                                   |
-  | §2  | state name alternative `XxxLoadedState`/`XxxErrorState` | only `Initial/Loading/Success/Failure`; grouped sealed example changed to `profile_state.dart` | `Loaded`/`Error` 0 in code                    |
-  | §10 | usecase `final class`                                   | unmodified `class` + which type the `final` policy covers, spelled out                         | usecase 0/11, entity 0/10, model 0/10 `final` |
-  | §12 | `context.textStyle.*` first                             | `context.textTheme.*` first                                                                    | 38 vs 2                                       |
+  | Topic       | Before                                                  | Now                                                                                            | Evidence                                      |
+  |-------------|---------------------------------------------------------|------------------------------------------------------------------------------------------------|-----------------------------------------------|
+  | Event name  | verb-first event name (`GetXxxEvent`)                   | `<Feature><Verb>Event`                                                                         | 8/9 in code                                   |
+  | State name  | state name alternative `XxxLoadedState`/`XxxErrorState` | only `Initial/Loading/Success/Failure`; grouped sealed example changed to `profile_state.dart` | `Loaded`/`Error` 0 in code                    |
+  | Modifiers   | usecase `final class`                                   | unmodified `class` + which type the `final` policy covers, spelled out                         | usecase 0/11, entity 0/10, model 0/10 `final` |
+  | Text styles | `context.textStyle.*` first                             | `context.textTheme.*` first                                                                    | 38 vs 2                                       |
 
-  Matching adjustments (inside those same code blocks, so no contradiction remains):
-  §2 example `GetFeatureEvent` → `FeatureLoadEvent`; §10 example
-  `const FeatureEntity(...)` / `const FeatureRepository()` / `const GetFeature(...)` →
-  `const new(...)` (repo convention, 199 vs 15).
-
-  Remaining loose end in `CLAUDE.md`: the handler examples in §2 (`_getProfileHandler`,
-  `_sendOtpHandler`) don't exist verbatim in the code — the real names are `_getProfileUserHandler`,
-  `_otpLoginHandler`. The rule itself (`_<...>Handler`, 10/10) is correct, only the examples
-  are approximate. Left as is.
+  Matching adjustments: `const FeatureEntity(...)` / `const FeatureRepository()` /
+  `const GetFeature(...)` → `const new(...)` (repo convention, 199 vs 15).
 
 ## 12. Migration list
 

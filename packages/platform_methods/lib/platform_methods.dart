@@ -1,6 +1,6 @@
 import 'package:platform_methods/platform_methods_platform_interface.dart';
 
-export 'review_exception.dart';
+export 'package:platform_methods/review_exception.dart';
 
 class PlatformMethods {
   const new _();

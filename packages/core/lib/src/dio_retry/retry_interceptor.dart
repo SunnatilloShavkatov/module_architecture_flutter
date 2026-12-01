@@ -138,7 +138,7 @@ extension RequestOptionsX on RequestOptions {
   static const String _kAttemptKey = 'ro_attempt';
   static const String _kDisableRetryKey = 'ro_disable_retry';
 
-  int get _attempt => extra[_kAttemptKey] ?? 0;
+  int get _attempt => (extra[_kAttemptKey] as int?) ?? 0;
 
   set _attempt(int value) => extra[_kAttemptKey] = value;
 

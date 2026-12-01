@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   intl: ^0.20.3
   # widget
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
   cupertino_ui: ^1.1.7
   # rx
   rxdart: ^0.28.0
@@ -23,7 +23,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  analysis_lints: ^1.1.0
+  analysis_lints: ^1.2.0
 
 flutter:
   uses-material-design: true

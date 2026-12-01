@@ -19,7 +19,7 @@
 ## 1. Workflow — Every Task
 
 1. **Read the reference file** (table in §3) — don't invent, copy the existing style.
-2. Read the file you're changing **in full** + one neighboring file.
+2. Read the file you're changing **in full** (if it exceeds 400 lines, only the needed part via `offset/limit`) + one neighboring file.
 3. Per the §2 router, read **only the needed** rules file. Reading all of them is not required.
 4. Write. Minimal diff. Don't touch unrelated code.
 5. On a guard message — fix that exact line. **No analyze/test command at all** (§7).
@@ -27,7 +27,7 @@
 ### Token rules
 
 - Don't read one file twice; remember what you've already read.
-- Search with `rg`. Not `find`, `ls -R`, or reading a whole folder.
+- Search with `rg` (fallback: `grep -rn` if `rg` is unavailable). Not `find`, `ls -R`, or reading a whole folder.
 - If a file exceeds 400 lines, read only the needed part via `offset/limit`.
 - A guard (`arch-guard`) message is a ready-made diagnosis. Don't re-check — fix it directly.
 - Don't write a plan/option list. Response: what was done (3–5 lines) + touched files.
@@ -93,25 +93,27 @@ take only the form/OTP page+mixin pattern from it, not the naming
 ## 4–6. Structure, Hard Bans, Naming
 
 Module folder structure, module boundary rules, the `❌/✅` ban table, and naming/class
-modifier rules live in the `.claude/skills/flutter-conventions/SKILL.md` skill
-(autoloads on every Dart file edit — not duplicated here).
+modifier rules live in `.claude/skills/flutter-conventions/SKILL.md`
+(read before editing Dart files — not duplicated here; `.claude/rules/flutter-architecture.md`
+autoloads on Dart edits in Claude Code).
 
 ---
 
 ## 7. Quality Gate — NOT During the Turn
 
 These commands are **banned** during a turn (`PreToolUse` hook blocks them):
-`flutter analyze`, `dart analyze`, `flutter test`, `dart test`, `scripts/run_tests.sh`,
-`flutter pub get`, `flutter clean`, `flutter build`, `dart format ./`, `dart fix --apply`.
+`flutter analyze`, `dart analyze`, `flutter test`, `dart test`, `./scripts/test_module.sh`,
+`./scripts/verify.sh`, `flutter pub get`, `flutter clean`, `flutter build`, `dart format ./`,
+`dart fix --apply`.
 
 Reason: in a multi-module project, this wastes 2–5 minutes and tokens every turn.
 
-| Stage            | What                                                           | When             | Time       |
-|------------------|----------------------------------------------------------------|------------------|------------|
-| PostToolUse hook | `arch-guard.sh` (flutter-conventions skill bans, §2 structure) | every Write/Edit | ~50 ms     |
-| Stop hook        | `dart format` + guard scan — changed file only                 | end of turn      | ~2 s       |
-| pre-commit       | format check + `dart analyze` (touched package only)           | `git commit`     | 5–25 s     |
-| CI               | full tests + `flutter analyze`                                 | PR               | background |
+| Stage            | What                                                           | When                      | Time       |
+|------------------|----------------------------------------------------------------|---------------------------|------------|
+| PostToolUse hook | `arch-guard.sh` (Claude Code; other agents run guard manually) | every Write/Edit          | ~50 ms     |
+| Stop hook        | `dart format` + guard scan — changed file only (Claude Code)   | end of turn               | ~2 s       |
+| verify / commit  | format check + `dart analyze` + tests (`./scripts/verify.sh`)  | manual or `git commit`    | 5–25 s     |
+| CI               | full tests + `flutter analyze`                                 | PR                        | background |
 
 The only check allowed during a turn — guard scan (~1 s, doesn't invoke flutter):
 `bash scripts/arch_guard_scan.sh --changed`.
@@ -124,7 +126,7 @@ Manual, if the developer wants: `bash scripts/analyze_changed.sh` or `./scripts/
 - [ ] No mutable field in BLOC, dependencies are `private final`
 - [ ] Every `on<Event>()` has a `transformer:`; loading-emitting handler has a guard
 - [ ] UI data lives in the mixin; derived value is a getter
-- [ ] Every `BlocBuilder` has `buildWhen`, sealed subfamily is named
+- [ ] Every `BlocBuilder` has `buildWhen`; multi-flow states use named sealed subfamilies
 - [ ] Every modal and dialog is a separate Route (`MaterialSheetRoute`, `MaterialDialogRoute<T>`)
 - [ ] No cross-module dependency added (`pubspec.yaml`)
 - [ ] All text via `context.l10n.*`

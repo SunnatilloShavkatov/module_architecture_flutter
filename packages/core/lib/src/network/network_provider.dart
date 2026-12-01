@@ -180,5 +180,5 @@ final class NetworkProviderImpl extends NetworkProvider {
   String? get locale => _localSource.locale;
 
   @override
-  String? get accessToken => _dio.options.headers['Authorization'];
+  String? get accessToken => _dio.options.headers['Authorization'] as String?;
 }
