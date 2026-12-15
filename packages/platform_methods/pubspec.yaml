@@ -19,7 +19,7 @@ dependencies:
   plugin_platform_interface: ^2.1.8
 
 dev_dependencies:
-  analysis_lints: ^1.2.0
+  analysis_lints: ^1.2.1
   # swiftgen 0.2.0 (used by pigeon 30.x) requires ffigen ^22.0.0; 23.x removed defaultCompilerOpts.
   ffigen: ^22.0.0
   flutter_test:

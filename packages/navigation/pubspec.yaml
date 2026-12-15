@@ -12,13 +12,13 @@ dependencies:
   flutter:
     sdk: flutter
   go_router: ^18.1.5
-  material_ui: ^1.12.0
+  material_ui: ^1.14.0
   cupertino_ui: ^1.1.7
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  analysis_lints: ^1.2.0
+  analysis_lints: ^1.2.1
 
 flutter:
   uses-material-design: true
