@@ -2,6 +2,7 @@
 
 > **SINGLE SOURCE OF TRUTH.** `CLAUDE.md`, `GEMINI.md`, `.agents/rules/` point here.
 > This project is a standalone reference template (template/boilerplate) for new mobile apps.
+> Short English summary for MCP / external tools: [`llms.txt`](llms.txt).
 > On conflict: **this file > actual code > other docs**. Guard rules:
 > [`.claude/rules/flutter-architecture.md`](.claude/rules/flutter-architecture.md).
 

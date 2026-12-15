@@ -1,7 +1,7 @@
 name: module_architecture_mobile
 version: 1.0.0+1
 publish_to: "none"
-description: "A new Flutter project."
+description: "Flutter monorepo template: isolated feature modules, Clean Architecture, bloc, get_it and go_router, with architecture guards and AI agent rules."
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

@@ -1,135 +1,135 @@
 # Flutter Module Architecture
 
+[![CI](https://github.com/SunnatilloShavkatov/module_architecture_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/SunnatilloShavkatov/module_architecture_flutter/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-3.47+-02569B?logo=flutter)](https://flutter.dev)
-[![Architecture](https://img.shields.io/badge/Architecture-Clean_Architecture-green)](docs/README.md)
-[![Maintenance](https://img.shields.io/badge/Maintenace-Production--Ready-brightgreen)](CHANGELOG.md)
 
-An enterprise-grade Flutter monorepo architecture engineered for extreme modularity and multi-team scalability. This repository serves as a meta-framework and architectural blueprint for building high-stakes, long-term mobile applications.
+**A ready-to-use Flutter monorepo template: every feature is an isolated module, layers are
+Clean Architecture, and the rules are enforced by scripts, not by good intentions.**
 
----
+Click **Use this template**, rename the app, and add your own modules. A working reference
+module (`notifications`) shows exactly how every layer is written.
 
-## 🚀 Value Proposition
+## Who is it for
 
-The **Flutter Module Architecture** solves the "cost of change" problem in large-scale mobile development. Traditional "folder-by-feature" structures inevitably collapse under the weight of tight coupling and circular dependencies as teams grow. This project provides a rigid, yet pluggable, infrastructure that treats feature modules as independent services.
+- Teams (several developers) that need features to be built and merged without stepping on each other
+- Apps that will live for years (fintech, e-commerce, super-apps)
+- Developers who use AI agents (Claude Code, Cursor, Gemini, Codex): the rules are written for them too
 
-### Why this exists?
-Most "clean architecture" examples in the Flutter ecosystem are built for single-developer MVPs or Todo apps. They fail to address the **multi-team scalability problem**: how to allow 20+ developers to work on the same codebase simultaneously without stepping on each other's toes. This architecture enforces strict boundaries that make feature isolation a physical reality, not just a naming convention.
+Not for a quick prototype or a Todo app, the structure is intentionally strict.
 
-### Why you should care?
-If you are building a FinTech, E-commerce, or "Super-Apps" that must live for 3-5+ years, you cannot afford architectural drift. This blueprint provides the **DI orchestration, navigation guardrails, and layer isolation** needed to ensure your codebase remains as maintainable on day 1,000 as it was on day 1.
+## What you get
 
----
+- **Feature modules** in `modules/*` that cannot import each other (checked by `arch-guard`)
+- **Shared packages** in `packages/*`: `core`, `components` (UI kit), `navigation`, `merge_dependencies`, `platform_methods`
+- **Clean Architecture per module**: `data` → `domain` → `presentation`, plus `di` and `router`
+- **State**: `flutter_bloc` with sealed states, **DI**: `get_it`, **routing**: `go_router`
+- **Errors as values**: `Either<Failure, T>` instead of thrown exceptions
+- **Generator**: `./scripts/create_module.sh <name>` creates a full module skeleton
+- **Quality gates**: architecture guard, format, analyze, tests, CI
+- **dev / prod** entry points with encoded environment files and Firebase config
+- **AI-ready**: [AGENTS.md](AGENTS.md), [llms.txt](llms.txt), slash commands and hooks
 
-## 🏗️ Architectural Pillars
-
-1.  **Modular Monorepo**: Dedicated packages for `core`, `components`, and `navigation` to prevent layer leakage.
-2.  **Clean Architecture (Scrubbed)**: Rigid separation of concerns:
-    - **Data**: API contracts, persistence, and DTO transformation.
-    - **Domain**: Pure Dart business logic and entity definitions (zero framework dependencies).
-    - **Presentation**: Bloc-driven state management with exhaustive sealed classes.
-3.  **Dependency Aggregation**: Centralized orchestration via the `merge_dependencies` pattern to eliminate "magic" globbing and hidden globals.
-4.  **Functional Error Handling**: Standardized `ResultFuture<Either<Failure, T>>` pattern to treat errors as first-class citizens.
-
----
-
-## 📦 Project Structure
+## Structure
 
 ```text
 .
-├── modules/               # Independent feature modules
-│   ├── auth/              # Reference Module: Auth flow
-│   ├── notifications/     # Full Standard Reference Module
-│   ├── home/              # Main feature set
-│   └── ...                # Scalable module bucket
-├── packages/              # Shared architectural packages
-│   ├── core/              # Abstractions, network, & base logic
-│   ├── components/        # Standardized UI Design System
-│   ├── navigation/        # Centralized routing & guardrails
-│   └── merge_dependencies/# The "Orchestrator" (app entry only)
-└── docs/                  # Architecture rules & agent docs (see docs/README.md)
+├── lib/                    # App shell: main_dev.dart, main_prod.dart, app wiring
+├── modules/                # Feature modules (independent of each other)
+│   ├── notifications/      # Reference module, copy this one
+│   ├── auth/  home/  main/  initial/  payments/  profile/  system/
+├── packages/
+│   ├── core/               # Base classes, network, storage, l10n, DI contracts
+│   ├── components/         # Design system / shared widgets
+│   ├── navigation/         # Routes and navigation contracts
+│   ├── merge_dependencies/ # The only place that knows all modules (app entry)
+│   └── platform_methods/   # Native interop (FFI / JNI)
+├── docs/rules/             # One rules file per topic (bloc, domain, data, ui, l10n, ...)
+├── scripts/                # create_module, verify, arch_guard_scan, test_module
+└── test/
 ```
 
-## 🧭 Module Conventions (Real Paths)
-
-There is exactly one canonical repository convention — see [`.claude/skills/flutter-conventions/SKILL.md`](.claude/skills/flutter-conventions/SKILL.md):
-
-| Layer  | Folder                       | Interface            | Implementation           |
-|--------|------------------------------|----------------------|--------------------------|
-| Domain | `lib/src/domain/repository/` | `<Module>Repository` | —                        |
-| Data   | `lib/src/data/repository/`   | —                    | `<Module>RepositoryImpl` |
+Inside a module:
 
 ```text
-modules/notifications/lib/src/domain/repository/notifications_repository.dart   # NotificationsRepository
-modules/notifications/lib/src/data/repository/notifications_repository_impl.dart # NotificationsRepositoryImpl
+modules/<name>/lib/
+├── <name>.dart                 # exports the container only
+└── src/
+    ├── <name>_container.dart   # the module's single entry point (ModuleContainer)
+    ├── data/                   # datasource, models, repository impl
+    ├── domain/                 # entities, repository interface, usecases, interactor
+    ├── presentation/           # bloc, page, mixin, widgets
+    ├── di/                     # dependency registration
+    └── router/                 # routes
 ```
 
-`home`, `main`, `notifications`, `payments` and `profile` all follow this. The single exception is
-**`auth`**, which still uses the legacy `domain/repos/` + `data/repo/` folders and the `AuthRepo` /
-`AuthRepoImpl` names; it is tracked in [`.claude/rules/migration-list.md`](.claude/rules/migration-list.md) §1.
+## How modules talk to each other
 
-Rules:
+Modules never import one another. They communicate through contracts in `core` and `navigation`:
 
-- The file name and the class name must match: `*_repository.dart` → `*Repository`, `*_repository_impl.dart` → `*RepositoryImpl`.
-- Never introduce a new `repo` / `repos` folder or a `*Repo` class name.
+| Need                          | Use                                     |
+|-------------------------------|-----------------------------------------|
+| Call another module's logic   | `ModuleInteractor<Type, Params>`        |
+| Show another module's widget  | `WidgetFactory<Args>`                   |
+| Open another module's screen  | `Routes` + `XxxArgs.parse(state.extra)` |
 
----
+`packages/merge_dependencies` registers every module's container in one list, so adding a module
+is a one-line change.
 
-## 🔍 Gold Standard Reference Modules
+## Quick start
 
-To ensure consistency across teams, the repository provides comprehensive reference implementations:
-- **`modules/notifications`**: Full 6-layer Clean Architecture reference with 100% unit & BLOC test coverage.
-- **`modules/auth`**: Reference for authentication flow and localized presentation.
+Requirements: Flutter `>=3.47`, Dart `>=3.13`.
 
-All architectural rules and guidelines are documented under [`docs/README.md`](docs/README.md).
-
----
-
-## 🖼️ Visual Proof & Performance
-
-### State Flow & User Experience
-The architecture is designed to handle the complexity of real-world state transitions.
-
-|               Loading State                |           Success Flow            |              Error Handling              |
-|:------------------------------------------:|:---------------------------------:|:----------------------------------------:|
-| *[GIF/Screenshot showing Shimmer/Loading]* | *[GIF showing smooth transition]* | *[Screenshot showing BottomSheet Error]* |
-
-> **Note**: Visuals are captured using the `components` library to ensure design consistency across the entire application.
-
----
-
-## 🛠️ Getting Started
-
-### Prerequisites
-- Flutter SDK: `^3.47.0`
-- Dart SDK: `^3.13.0`
-
-### Installation
 ```bash
-# Clone the repository
-git clone https://github.com/Shavkatov/flutter_module_architecture.git
-
-# Install all dependencies (monorepo)
+# 1. Create your repo from this template (GitHub: "Use this template"), then:
 flutter pub get
+
+# 2. Environment file
+cp .env.dev.json.example .env.dev.json     # edit baseUrl, appName, ...
+
+# 3. Run
+flutter run -t lib/main_dev.dart --dart-define-from-file=.env.dev.json
 ```
 
----
+Firebase: generate your own config with `scripts/flutterfire-config.sh` (files in `lib/config/`
+belong to the original project).
 
-## 🛡️ Trust & Safety
-- **[LICENSE](LICENSE)**: Licensed under Apache 2.0.
-- **[SECURITY](SECURITY.md)**: Standardized reporting for vulnerabilities.
-- **[CONTRIBUTING](CONTRIBUTING.md)**: Rigid rules for PR acceptance.
-- **[CHANGELOG](CHANGELOG.md)**: Trackable versioning.
+## Add a feature module
 
----
+```bash
+./scripts/create_module.sh payments_history
+```
 
-## 🚫 Common Trust Killers (Avoidance List)
-We maintain a "No-Fluff" policy. This repository explicitly avoids:
-- **Empty Modules**: Every module must have a clear purpose, or it is removed.
-- **"Vague" Documentation**: No "TODO" comments in public APIs.
-- **Implicit Dependencies**: Every import is verified to prevent circular dependency debt.
-- **Framework Leakage**: The Domain layer is protected by lint rules from importing `package:flutter`.
+Creates the 6 layers, container, router, DI and a smoke test. Then add the container to
+`MergeDependencies._allContainer` in `packages/merge_dependencies`.
 
----
+## Checks
 
-© 2026 Flutter Module Architecture. Built for scale.
+```bash
+bash scripts/arch_guard_scan.sh --changed   # architecture rules, ~1 s
+./scripts/verify.sh                         # changed files: format + analyze + tests
+./scripts/verify.sh --all                   # everything (same as CI)
+./scripts/test_module.sh notifications      # one module or package
+```
+
+## Working with AI agents
+
+The rules live in one place, [AGENTS.md](AGENTS.md), and each topic has its own short file in
+[docs/rules/](docs/rules/). `CLAUDE.md` and `GEMINI.md` only point there. Agents read a reference
+file, copy its style, and are corrected by the guard on every edit.
+
+- Using the repo through an MCP / GitHub tool or a chat assistant? Start with [llms.txt](llms.txt).
+- Claude Code: slash commands `/bloc`, `/page`, `/endpoint`, `/l10n`, `/module`, `/test`, `/guard`
+  (see [docs/claude_code_setup.md](docs/claude_code_setup.md)).
+
+Note: [AGENTS.md](AGENTS.md) asks agents to reply in Uzbek and write code in English. Change section 0
+if your team uses another language.
+
+## Documentation
+
+- [docs/README.md](docs/README.md): index of all rules
+- [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md)
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).

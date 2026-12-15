@@ -1,0 +1,58 @@
+# module_architecture_flutter
+
+> Flutter monorepo template: feature modules isolated from each other, Clean Architecture per module,
+> flutter_bloc + get_it + go_router, architecture rules enforced by scripts. Use it as a GitHub
+> template or as the reference for how to write modules, blocs, pages, data and tests in this style.
+
+Repo: https://github.com/SunnatilloShavkatov/module_architecture_flutter
+Rules (single source of truth): AGENTS.md. Topic rules: docs/rules/*.md. Reference module: modules/notifications.
+Stack: Flutter >=3.47, Dart >=3.13 (uses `const new()` / `new(this._dep)` shorthand constructors), flutter_bloc, get_it, go_router, dio, hive_ce.
+
+## Layout
+
+- `lib/`: app shell (`main_dev.dart`, `main_prod.dart`, `app/`, `config/`)
+- `modules/<name>/`: feature module (auth, home, initial, main, notifications, payments, profile, system)
+- `packages/core`: base classes, network, storage, l10n, contracts (ModuleContainer, Injection, ModuleInteractor, WidgetFactory)
+- `packages/components`: UI kit. `packages/navigation`: routes + contracts. `packages/platform_methods`: native interop
+- `packages/merge_dependencies`: the only place that depends on every module; lists them in `MergeDependencies._allContainer`
+- `docs/rules/`: bloc, page-mixin, module, data-api, domain, navigation, ui, l10n, service, packages, testing
+- `scripts/`: create_module.sh, arch_guard_scan.sh, verify.sh, test_module.sh
+
+Module internals: `lib/<name>.dart` (exports container only) and `lib/src/{<name>_container.dart, data/, domain/, presentation/, di/, router/}`,
+`test/` mirrors `lib/`.
+
+## Hard rules
+
+- A module depends only on `packages/*` and pub packages. Never import or list another module in `pubspec.yaml`.
+- Cross-module: logic via `ModuleInteractor<Type, Params>`, widgets via `WidgetFactory<Args>`, screens via `Routes` + `XxxArgs.parse(state.extra)`.
+- Domain is pure Dart (no `package:flutter`). Errors are values: `ResultFuture<Either<Failure, T>>`.
+- Naming: `domain/repository/<x>_repository.dart` -> `XRepository`; `data/repository/<x>_repository_impl.dart` -> `XRepositoryImpl`.
+  No new `repo` / `repos` folders or `*Repo` names (legacy exists only in `auth`).
+- Bloc: no mutable fields, dependencies `private final`, every `on<Event>()` has a `transformer:`, sealed states, every `BlocBuilder` has `buildWhen`.
+- UI state lives in the page's mixin. Modals and dialogs are separate routes. All text via `context.l10n.*`.
+- A new module is registered only in `packages/merge_dependencies`.
+
+## Common tasks -> read first
+
+- New bloc: docs/rules/bloc.md, copy modules/notifications/lib/src/presentation/notifications/bloc/
+- New page + mixin: docs/rules/page-mixin.md, copy notifications_page.dart and mixin/notifications_mixin.dart
+- New endpoint (datasource, model, repo, usecase): docs/rules/data-api.md, copy modules/notifications/lib/src/data/
+- New module: `./scripts/create_module.sh <name>` then add its container to `MergeDependencies._allContainer`
+- New text: docs/rules/l10n.md (3 `.arb` files, then `context.l10n.<key>`)
+- Tests: docs/rules/testing.md, copy modules/notifications/test/notifications_test.dart
+
+## Checks
+
+- Architecture guard (fast, no flutter): `bash scripts/arch_guard_scan.sh --changed`
+- Full gate: `./scripts/verify.sh` (changed) or `./scripts/verify.sh --all`; CI runs the full version.
+- Agent policy in this repo: do not run `flutter analyze/test/pub get/build` during an edit turn (see AGENTS.md section 7); fix guard messages directly.
+
+## Run
+
+`cp .env.dev.json.example .env.dev.json`, then `flutter run -t lib/main_dev.dart --dart-define-from-file=.env.dev.json`.
+Never commit `.env*.json` or `.enc.*.json`.
+
+## Conventions for agents
+
+- Reply language and style rules are in AGENTS.md section 0 (Uzbek replies, English code and commits).
+- Read the reference file first, make a minimal diff, do not touch unrelated code, list touched files at the end.
