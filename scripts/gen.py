@@ -76,10 +76,10 @@ def fill(text, values):
 
 
 def sort_imports(text):
-    """Sort every run of consecutive package imports: the order depends on the module name."""
+    """Sort every run of consecutive imports: the order depends on the module name."""
     result, run = [], []
     for line in [*text.split("\n"), ""]:
-        if line.startswith("import 'package:"):
+        if line.startswith("import '"):
             run.append(line)
             continue
         result += [*sorted(set(run)), line]
