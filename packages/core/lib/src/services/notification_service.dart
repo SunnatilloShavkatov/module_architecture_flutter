@@ -94,14 +94,14 @@ final class NotificationService {
       if (isIOS) {
         final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
         if (apnsToken != null) {
-          final fcmToken = await FirebaseMessaging.instance.getToken();
-          logMessage('FCM token: $fcmToken');
-          return fcmToken;
+          // register() returns an installation ID, which needs backend and native changes first.
+          // ignore: deprecated_member_use
+          return await FirebaseMessaging.instance.getToken();
         }
       } else if (isAndroid) {
-        final fcmToken = await FirebaseMessaging.instance.getToken();
-        logMessage('FCM token: $fcmToken');
-        return fcmToken;
+        // register() returns an installation ID, which needs backend and native changes first.
+        // ignore: deprecated_member_use
+        return await FirebaseMessaging.instance.getToken();
       }
     } on FirebaseException catch (error, stackTrace) {
       logMessage('Firebase error: $error', stackTrace: stackTrace, error: error);
