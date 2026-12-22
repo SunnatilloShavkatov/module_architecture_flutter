@@ -15,12 +15,16 @@ class AddCardPage extends StatefulWidget {
 
 class _AddCardPageState extends State<AddCardPage> with AddCardMixin {
   @override
+  void dispose() {
+    _disposeMixin();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => BlocConsumer<PaymentMethodsBloc, PaymentMethodsState>(
     buildWhen: (prev, curr) => curr is PaymentMethodsLoadingState || prev is PaymentMethodsLoadingState,
     listenWhen: (prev, curr) =>
-        curr is PaymentMethodsFailureState ||
-        curr is PaymentMethodsSuccessState ||
-        curr is PaymentMethodsActionSuccessState,
+        curr is PaymentMethodsFailureState || curr is PaymentMethodsLoadedState || curr is AddPaymentMethodSuccessState,
     listener: _handleStates,
     builder: (context, state) => Scaffold(
       appBar: AppBar(title: Text(context.l10n.addCard)),
@@ -46,7 +50,7 @@ class _AddCardPageState extends State<AddCardPage> with AddCardMixin {
               Dimensions.kGap24,
               CustomLoadingButton(
                 isLoading: state is PaymentMethodsLoadingState,
-                onPressed: _submit,
+                onPressed: _submitPressed,
                 child: Text(context.l10n.saveCard),
               ),
             ],

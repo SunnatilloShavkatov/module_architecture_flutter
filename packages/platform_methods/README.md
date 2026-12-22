@@ -1,15 +1,18 @@
 # platform_methods
 
-A new Flutter project.
+Device id, emulator check and in-app review. Dart calls the native code directly (JNI on Android, FFI on iOS), with no
+method channel.
 
-## Getting Started
+| Part | File |
+|---|---|
+| Dart API | `lib/src/platform_methods.dart` |
+| Android | `PlatformMethodsApi.kt` |
+| iOS | `PlatformMethodsApi.swift`, mirrored by `platform_methods_api.h` |
 
-This project is a starting point for a Flutter
-[plug-in package](https://flutter.dev/to/develop-plugins),
-a specialized package that includes platform-specific implementation code for
-Android and/or iOS.
+After changing a native API, regenerate the bindings from the package root:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
+```bash
+(cd example/android && ./gradlew :platform_methods:compileDebugKotlin)
+dart run tool/jnigen.dart
+dart run tool/ffigen.dart
+```

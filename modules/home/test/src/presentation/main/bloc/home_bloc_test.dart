@@ -94,17 +94,17 @@ void main() {
 
   // ─── Full success (with future appointment only) ──────────────────────────────
   blocTest<HomeBloc, HomeState>(
-    'emits [HomeLoadingState, HomeSuccessState] and filters out past appointments',
+    'emits [HomeLoadingState, HomeLoadedState] and filters out past appointments',
     build: () {
       when(() => mockGetHomeCategories()).thenAnswer((_) async => Right(tCategories));
       when(() => mockGetHomeBusinesses()).thenAnswer((_) async => Right(tBusinesses));
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => Right([tFutureAppointment, tPastAppointment]));
       return homeBloc;
     },
-    act: (bloc) => bloc.add(const HomeLoadEvent()),
+    act: (bloc) => bloc.add(const GetHomeEvent()),
     expect: () => [
       const HomeLoadingState(),
-      HomeSuccessState(
+      HomeLoadedState(
         firstName: 'Jasur',
         categories: tCategories,
         businesses: tBusinesses,
@@ -120,23 +120,23 @@ void main() {
 
   // ─── Success with empty lists ─────────────────────────────────────────────────
   blocTest<HomeBloc, HomeState>(
-    'emits HomeSuccessState with empty lists when all return empty',
+    'emits HomeLoadedState with empty lists when all return empty',
     build: () {
       when(() => mockGetHomeCategories()).thenAnswer((_) async => const Right(<HomeCategoryEntity>[]));
       when(() => mockGetHomeBusinesses()).thenAnswer((_) async => const Right(<HomeBusinessEntity>[]));
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => Right(_mutableEmptyAppts()));
       return homeBloc;
     },
-    act: (bloc) => bloc.add(const HomeLoadEvent()),
+    act: (bloc) => bloc.add(const GetHomeEvent()),
     expect: () => [
       const HomeLoadingState(),
-      const HomeSuccessState(firstName: 'Jasur', categories: [], businesses: [], appointments: []),
+      const HomeLoadedState(firstName: 'Jasur', categories: [], businesses: [], appointments: []),
     ],
   );
 
   // ─── firstName from local data source ────────────────────────────────────────
   blocTest<HomeBloc, HomeState>(
-    'HomeSuccessState uses firstName from local data source',
+    'HomeLoadedState uses firstName from local data source',
     build: () {
       when(() => mockLocalDataSource.firstName).thenReturn('Dilnoza');
       when(() => mockGetHomeCategories()).thenAnswer((_) async => const Right(<HomeCategoryEntity>[]));
@@ -144,10 +144,10 @@ void main() {
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => Right(_mutableEmptyAppts()));
       return homeBloc;
     },
-    act: (bloc) => bloc.add(const HomeLoadEvent()),
+    act: (bloc) => bloc.add(const GetHomeEvent()),
     expect: () => [
       const HomeLoadingState(),
-      const HomeSuccessState(firstName: 'Dilnoza', categories: [], businesses: [], appointments: []),
+      const HomeLoadedState(firstName: 'Dilnoza', categories: [], businesses: [], appointments: []),
     ],
   );
 
@@ -160,7 +160,7 @@ void main() {
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => Right([tFutureAppointment]));
       return homeBloc;
     },
-    act: (bloc) => bloc.add(const HomeLoadEvent()),
+    act: (bloc) => bloc.add(const GetHomeEvent()),
     expect: () => [const HomeLoadingState(), const HomeFailureState(message: 'Load failed')],
   );
 
@@ -173,7 +173,7 @@ void main() {
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => Right([tFutureAppointment]));
       return homeBloc;
     },
-    act: (bloc) => bloc.add(const HomeLoadEvent()),
+    act: (bloc) => bloc.add(const GetHomeEvent()),
     expect: () => [const HomeLoadingState(), const HomeFailureState(message: 'Load failed')],
   );
 
@@ -186,7 +186,7 @@ void main() {
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => const Left(tServerFailure));
       return homeBloc;
     },
-    act: (bloc) => bloc.add(const HomeLoadEvent()),
+    act: (bloc) => bloc.add(const GetHomeEvent()),
     expect: () => [const HomeLoadingState(), const HomeFailureState(message: 'Load failed')],
   );
 
@@ -199,7 +199,7 @@ void main() {
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => const Right([]));
       return homeBloc;
     },
-    act: (bloc) => bloc.add(const HomeLoadEvent()),
+    act: (bloc) => bloc.add(const GetHomeEvent()),
     expect: () => [const HomeLoadingState(), const HomeFailureState(message: 'No internet')],
   );
 
@@ -214,7 +214,7 @@ void main() {
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => const Right([]));
       return homeBloc;
     },
-    act: (bloc) => bloc.add(const HomeLoadEvent()),
+    act: (bloc) => bloc.add(const GetHomeEvent()),
     expect: () => [const HomeLoadingState(), const HomeFailureState(message: 'Categories error')],
   );
 
@@ -249,34 +249,34 @@ void main() {
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => Right([later, sooner]));
       return homeBloc;
     },
-    act: (bloc) => bloc.add(const HomeLoadEvent()),
+    act: (bloc) => bloc.add(const GetHomeEvent()),
     verify: (bloc) {
-      final state = bloc.state as HomeSuccessState;
+      final state = bloc.state as HomeLoadedState;
       expect(state.appointments.first.id, 11);
       expect(state.appointments.last.id, 10);
     },
   );
 
-  // ─── HomeRefreshEvent triggers reload ────────────────────────────────────────
+  // ─── RefreshHomeEvent triggers reload ────────────────────────────────────────
   blocTest<HomeBloc, HomeState>(
-    'HomeRefreshEvent reloads data',
+    'RefreshHomeEvent reloads data',
     build: () {
       when(() => mockGetHomeCategories()).thenAnswer((_) async => Right(tCategories));
       when(() => mockGetHomeBusinesses()).thenAnswer((_) async => Right(tBusinesses));
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => Right(_mutableEmptyAppts()));
       return homeBloc;
     },
-    act: (bloc) => bloc.add(const HomeRefreshEvent()),
+    act: (bloc) => bloc.add(const RefreshHomeEvent()),
     expect: () => [
       const HomeLoadingState(),
-      HomeSuccessState(firstName: 'Jasur', categories: tCategories, businesses: tBusinesses, appointments: const []),
+      HomeLoadedState(firstName: 'Jasur', categories: tCategories, businesses: tBusinesses, appointments: const []),
     ],
     verify: (_) => verify(() => mockGetHomeCategories()).called(1),
   );
 
-  // ─── Duplicate HomeLoadEvent while loading ────────────────────────────────────
+  // ─── Duplicate GetHomeEvent while loading ────────────────────────────────────
   blocTest<HomeBloc, HomeState>(
-    'ignores second HomeLoadEvent while already loading',
+    'ignores second GetHomeEvent while already loading',
     build: () {
       when(() => mockGetHomeCategories()).thenAnswer((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -288,31 +288,31 @@ void main() {
     },
     act: (bloc) {
       bloc
-        ..add(const HomeLoadEvent())
-        ..add(const HomeLoadEvent());
+        ..add(const GetHomeEvent())
+        ..add(const GetHomeEvent());
     },
     wait: const Duration(milliseconds: 300),
     expect: () => [
       const HomeLoadingState(),
-      HomeSuccessState(firstName: 'Jasur', categories: tCategories, businesses: tBusinesses, appointments: const []),
+      HomeLoadedState(firstName: 'Jasur', categories: tCategories, businesses: tBusinesses, appointments: const []),
     ],
     verify: (_) => verify(() => mockGetHomeCategories()).called(1),
   );
 
   // ─── Can reload after success ─────────────────────────────────────────────────
   blocTest<HomeBloc, HomeState>(
-    'can load again after HomeSuccessState',
+    'can load again after HomeLoadedState',
     build: () {
       when(() => mockGetHomeCategories()).thenAnswer((_) async => Right(tCategories));
       when(() => mockGetHomeBusinesses()).thenAnswer((_) async => Right(tBusinesses));
       when(() => mockGetHomeAppointments()).thenAnswer((_) async => Right(_mutableEmptyAppts()));
       return homeBloc;
     },
-    seed: () => const HomeSuccessState(firstName: 'Old', categories: [], businesses: [], appointments: []),
-    act: (bloc) => bloc.add(const HomeLoadEvent()),
+    seed: () => const HomeLoadedState(firstName: 'Old', categories: [], businesses: [], appointments: []),
+    act: (bloc) => bloc.add(const GetHomeEvent()),
     expect: () => [
       const HomeLoadingState(),
-      HomeSuccessState(firstName: 'Jasur', categories: tCategories, businesses: tBusinesses, appointments: const []),
+      HomeLoadedState(firstName: 'Jasur', categories: tCategories, businesses: tBusinesses, appointments: const []),
     ],
     verify: (_) => verify(() => mockGetHomeCategories()).called(1),
   );

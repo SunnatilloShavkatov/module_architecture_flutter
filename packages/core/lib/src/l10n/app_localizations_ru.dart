@@ -239,4 +239,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noItems => 'Нет данных';
+
+  @override
+  String get pageNotFound => 'Страница не найдена';
+
+  @override
+  String get noInternetTitle => 'Нет доступа к интернету';
+
+  @override
+  String get noInternetSubtitle => 'Проверьте подключение к интернету';
+
+  @override
+  String get defaultUserName => 'Пользователь';
+
+  @override
+  String get cardDeletedSuccess => 'Карта удалена';
 }

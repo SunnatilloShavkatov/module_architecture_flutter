@@ -2,34 +2,25 @@ name: platform_methods
 version: 0.0.1
 homepage: "none"
 publish_to: "none"
-description: "A Flutter plugin to demonstrate platform method calls."
+description: "Device id, emulator check and in-app review, called through JNI and FFI."
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
 
 dependencies:
-  ffi: ^2.2.0
   flutter:
     sdk: flutter
-  jni: ^1.2.1
-  meta: ^1.19.0
-  # 9.6.3 has a simulator bug; same pin as pigeon's own native-interop example.
-  objective_c: ">=9.6.2 <9.6.3"
-  plugin_platform_interface: ^2.1.8
+  jni: ^1.3.0
+  ffi: ^2.2.0
+  objective_c: ^9.6.4
 
 dev_dependencies:
-  analysis_lints: ^1.2.1
-  # swiftgen 0.2.0 (used by pigeon 30.x) requires ffigen ^22.0.0; 23.x removed defaultCompilerOpts.
-  ffigen: ^22.0.0
+  analysis_lints: ^1.2.2
+  ffigen: ^23.0.0
   flutter_test:
     sdk: flutter
   jnigen: ^1.1.1
-  path: ^1.9.1
-  pigeon: ^30.0.4
-  pub_semver: ^2.2.1
-  swift2objc: 0.3.1
-  swiftgen: 0.2.0
 
 flutter:
   plugin:

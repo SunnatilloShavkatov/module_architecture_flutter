@@ -28,7 +28,7 @@ final class HomeInjection implements Injection {
       ..registerLazySingleton(() => GetHomeCategories(di.get()))
       ..registerLazySingleton(() => GetHomeBusinesses(di.get()))
       ..registerLazySingleton(() => GetHomeAppointments(di.get()))
-      /// bloc
+      /// blocs
       ..registerFactory(() => HomeBloc(di.get(), di.get(), di.get(), di.get()));
   }
 }

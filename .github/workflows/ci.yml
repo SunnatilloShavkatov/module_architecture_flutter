@@ -14,6 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Architecture guard
+        run: |
+          bash .claude/hooks/arch-guard-selftest.sh
+          bash scripts/arch_guard_scan.sh
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -54,3 +59,16 @@ jobs:
 
       - name: Consistency Check
         run: dart format --set-exit-if-changed .
+
+      # Generated code must pass the same checks. Runs last because it changes the working copy.
+      - name: Generator templates
+        run: |
+          ./scripts/create_module.sh sample_orders
+          python3 scripts/gen.py feature sample_orders sample_refunds
+          python3 scripts/gen.py form sample_orders add_sample_refund
+          python3 scripts/gen.py sheet sample_orders sample_filter
+          python3 scripts/gen.py dialog sample_orders delete_sample
+          bash scripts/arch_guard_scan.sh --changed
+          cd modules/sample_orders
+          flutter analyze
+          flutter test

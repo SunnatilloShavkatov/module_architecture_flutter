@@ -4,7 +4,7 @@ sealed class LoginEvent extends Equatable {
   const new();
 }
 
-final class LoginSubmitEvent extends LoginEvent {
+final class SubmitLoginEvent extends LoginEvent {
   const new({required this.email, required this.password});
 
   final String email;

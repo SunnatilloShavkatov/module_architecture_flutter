@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'src/platform_methods_native_interop_test.dart' as native_interop_test;
+import 'src/platform_methods_test.dart' as platform_methods_test;
 
 void main() {
-  group('PlatformMethods Package Tests', native_interop_test.main);
+  group('PlatformMethods Package Tests', platform_methods_test.main);
 }

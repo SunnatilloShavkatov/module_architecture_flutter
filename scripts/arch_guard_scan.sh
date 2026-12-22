@@ -5,9 +5,9 @@
 #
 #   scripts/arch_guard_scan.sh                   # whole repo
 #   scripts/arch_guard_scan.sh --staged          # only files staged for commit
-#   scripts/arch_guard_scan.sh --changed         # only files changed vs HEAD
+#   scripts/arch_guard_scan.sh --changed         # files changed vs HEAD + untracked files
 #   scripts/arch_guard_scan.sh modules/notifications # only these paths
-#   scripts/arch_guard_scan.sh --md              # rewrite .claude/rules/arch-migration.md
+#   scripts/arch_guard_scan.sh --md              # write docs/guard-migration.md
 #   scripts/arch_guard_scan.sh --quiet           # exit code only, no per-file output
 #
 # Scope is the guard's own: modules/*/lib/**/*.dart and packages/*/lib/**/*.dart,
@@ -26,7 +26,7 @@ export GIT_CONFIG_SYSTEM="${GIT_CONFIG_SYSTEM:-/dev/null}"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-/tmp}"
 
 GUARD=".claude/hooks/arch-guard.sh"
-MIGRATION_DOC=".claude/rules/arch-migration.md"
+MIGRATION_DOC="docs/guard-migration.md"
 
 [ -x "${GUARD}" ] || { echo "arch_guard_scan: ${GUARD} not found or not executable" >&2; exit 2; }
 
@@ -52,7 +52,11 @@ done
 collect() {
   case "${MODE}" in
     staged)  git diff --cached --name-only --diff-filter=ACMR -- '*.dart' ;;
-    changed) git diff --name-only --diff-filter=ACMR HEAD -- '*.dart' ;;
+    changed)
+      git diff --name-only --diff-filter=ACMR HEAD -- '*.dart'
+      # a file the generator or an agent just created is not tracked yet
+      git ls-files --others --exclude-standard -- '*.dart'
+      ;;
     all)
       local roots=("${PATHS[@]:-}")
       [ -z "${roots[0]}" ] && roots=(modules packages)
@@ -83,8 +87,9 @@ arch_guard_check_one() {
 export -f arch_guard_check_one
 export ARCH_GUARD="${GUARD}"
 
-TMP_REPORT=$(mktemp -t arch-guard-scan)
-TMP_FILES=$(mktemp -t arch-guard-files)
+# explicit template: `mktemp -t name` works on macOS only, CI runs on Linux
+TMP_REPORT=$(mktemp "${TMPDIR:-/tmp}/arch-guard-scan.XXXXXX")
+TMP_FILES=$(mktemp "${TMPDIR:-/tmp}/arch-guard-files.XXXXXX")
 trap 'rm -f "${TMP_REPORT}" "${TMP_FILES}"' EXIT
 
 collect | narrow > "${TMP_FILES}"
@@ -115,15 +120,15 @@ if [ "${WRITE_MD}" -eq 1 ]; then
     exit 2
   fi
   {
-    printf '# Migratsiya ro'"'"'yxati — arch-guard buzilishlari\n\n'
-    printf 'Manba: `.claude/rules/flutter-architecture.md`\n'
+    printf '# arch-guard violations\n\n'
+    printf 'Spec: `docs/guard-spec.md`\n'
     printf 'Guard: `.claude/hooks/arch-guard.sh`\n'
     printf 'Generator: `scripts/arch_guard_scan.sh --md`\n\n'
-    printf '**%d / %d fayl** — qamrov: `modules/*/lib/**/*.dart` + `packages/*/lib/**/*.dart`, test'"'"'siz.\n\n' "${failed}" "${total}"
+    printf '**%d / %d files** in `modules/*/lib` and `packages/*/lib`, tests excluded.\n\n' "${failed}" "${total}"
     if [ "${failed}" -eq 0 ]; then
-      printf 'Buzilish yo'"'"'q.\n'
+      printf 'No violations.\n'
     else
-      printf '| Sabab | Fayl |\n|-------|------|\n'
+      printf '| Reason | File |\n|-------|------|\n'
       sort -t$'\t' -k2,2 -k1,1 "${TMP_REPORT}" | while IFS=$'\t' read -r file reason; do
         printf '| %s | `%s` |\n' "${reason}" "${file}"
       done

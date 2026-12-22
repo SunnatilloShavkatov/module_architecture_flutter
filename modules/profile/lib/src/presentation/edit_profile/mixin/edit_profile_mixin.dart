@@ -10,24 +10,26 @@ mixin EditProfileMixin on State<EditProfilePage> {
     text: widget.args.user.specialization ?? '',
   );
 
+  ProfileBloc get bloc => context.read<ProfileBloc>();
+
   void _handleStates(BuildContext context, ProfileState state) {
     if (!context.mounted) {
       return;
     } else if (state is ProfileUpdatedState) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.profileUpdatedSuccess)));
+      showSuccessMessage(context, message: context.l10n.profileUpdatedSuccess);
       context.pop(true);
     } else if (state is ProfileFailureState) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
+      showErrorMessage(context, message: state.message);
     }
   }
 
-  void _saveProfile() {
+  void _submitPressed() {
     final form = _formKey.currentState;
     if (form == null || !form.validate()) {
       return;
     }
     bloc.add(
-      UpdateProfilePressedEvent(
+      UpdateProfileEvent(
         username: _usernameController.text.trim(),
         firstName: _firstNameController.text.trim(),
         lastName: _lastNameController.text.trim(),
@@ -37,5 +39,11 @@ mixin EditProfileMixin on State<EditProfilePage> {
     );
   }
 
-  ProfileBloc get bloc => context.read<ProfileBloc>();
+  void _disposeMixin() {
+    _usernameController.dispose();
+    _phoneController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _specializationController.dispose();
+  }
 }

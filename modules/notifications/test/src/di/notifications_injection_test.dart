@@ -1,6 +1,5 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notifications/src/data/datasource/notifications_local_data_source.dart';
 import 'package:notifications/src/data/datasource/notifications_remote_data_source.dart';
 import 'package:notifications/src/di/notifications_injection.dart';
 import 'package:notifications/src/domain/repository/notifications_repository.dart';
@@ -78,7 +77,6 @@ void main() {
 
     await injection.registerDependencies(di: di);
 
-    expect(di.singletons, contains(NotificationsLocalDataSource));
     expect(di.singletons, contains(NotificationsRemoteDataSource));
     expect(di.singletons, contains(NotificationsRepository));
     expect(di.singletons, contains(GetNotifications));

@@ -1,152 +1,108 @@
-# AGENTS.md — Modular Architecture Standard and Rules
+# AGENTS.md
 
-> **SINGLE SOURCE OF TRUTH.** `CLAUDE.md`, `GEMINI.md`, `.agents/rules/` point here.
-> This project is a standalone reference template (template/boilerplate) for new mobile apps.
-> Short English summary for MCP / external tools: [`llms.txt`](llms.txt).
-> On conflict: **this file > actual code > other docs**. Guard rules:
-> [`.claude/rules/flutter-architecture.md`](.claude/rules/flutter-architecture.md).
+The one rule file for every agent (Claude Code, Codex, Antigravity, Cursor).
+On conflict: this file > skills > existing code. Legacy code is listed in `docs/style-debt.md`; never copy it.
 
----
+## 0. Language
 
-## 0. Communication Language and Style
+Reply to the user in Uzbek, 3–5 lines plus the touched files. Code, comments, commits and docs are English.
 
-- Always answer the user in Uzbek. Keep technical terms (bloc, mixin, transformer, sealed, route) in English.
-- Write code, comments, commit messages, PR text, and identifiers in English.
-- Do not translate error/log text — show it verbatim.
-- Write tersely. Skip plan/option lists — do the work, then report what you did in 3–5 lines.
+## 1. Workflow
 
----
+1. Find the task in §5 and open that one skill. Nothing else is required reading.
+2. New page, form, sheet, dialog or module: run the generator (§6), then fill in the blanks.
+3. Changing existing code: read the file and copy the style of `modules/notifications` (§3).
+4. Minimal diff. Do not touch unrelated code. Do not write plans or option lists.
+5. A guard message names the exact line to fix. Fix it; do not re-read the file.
 
-## 1. Workflow — Every Task
+Save tokens: search with `rg`, never read a file twice, read only the needed part of files over 400 lines.
 
-1. **Read the reference file** (table in §3) — don't invent, copy the existing style.
-2. Read the file you're changing **in full** (if it exceeds 400 lines, only the needed part via `offset/limit`) + one neighboring file.
-3. Per the §2 router, read **only the needed** rules file. Reading all of them is not required.
-4. Write. Minimal diff. Don't touch unrelated code.
-5. On a guard message — fix that exact line. **No analyze/test command at all** (§7).
+## 2. Structure and naming
 
-### Token rules
+```
+lib/                       app shell
+packages/                  core, components, navigation, platform_methods, merge_dependencies (lists all modules)
+modules/<m>/lib/src/
+  <m>_container.dart       the only export of the module
+  di/  router/
+  domain/                  entities/ repository/ usecases/ interactor/   (pure Dart)
+  data/                    datasource/ models/ repository/
+  presentation/<feature>/  <feature>_page.dart  bloc/ mixin/ widgets/ args/
+```
 
-- Don't read one file twice; remember what you've already read.
-- Search with `rg` (fallback: `grep -rn` if `rg` is unavailable). Not `find`, `ls -R`, or reading a whole folder.
-- If a file exceeds 400 lines, read only the needed part via `offset/limit`.
-- A guard (`arch-guard`) message is a ready-made diagnosis. Don't re-check — fix it directly.
-- Don't write a plan/option list. Response: what was done (3–5 lines) + touched files.
+A module depends on `packages/*` only, never on another module. Import a package by its barrel, never its `src/`.
 
----
+| What                      | Name                                                                                          | Declared as                                |
+|---------------------------|-----------------------------------------------------------------------------------------------|--------------------------------------------|
+| entity / model            | `OrderEntity` / `OrderModel extends OrderEntity`                                              | `class`                                    |
+| usecase + params          | `GetOrders` + `GetOrdersParams` (same file)                                                   | `class` + `final class`                    |
+| repository, data source   | `OrdersRepository`, `OrdersRemoteDataSource`                                                  | `abstract interface class`                 |
+| implementation, api paths | `OrdersRepositoryImpl`, `OrdersApiPaths`                                                      | `final class`                              |
+| bloc                      | `OrdersBloc`, handler `_getOrdersHandler`                                                     | `final class`                              |
+| event                     | `<Verb><Noun>Event`: `GetOrdersEvent`, `DeleteOrderEvent`                                     | root `sealed`, leaves `final`              |
+| state                     | `Orders` + `Initial` `Loading` `Loaded` `Failure` + `State`; an action ends in `SuccessState` | root `sealed`, leaves `final`              |
+| page + mixin              | `OrdersPage` + `OrdersMixin` (`part`)                                                         | `class` + `mixin ... on State<OrdersPage>` |
 
-## 2. Rules Router (Rules Map)
+Constructors are always `const new(...)` / `new(this._dep)`, never the class name.
+Imports: `dart:` block, blank line, then one alphabetical list of `package:` imports.
 
-| Task                                                    | Read (only this)                                             |
-|---------------------------------------------------------|--------------------------------------------------------------|
-| bloc / event / state / transformer                      | `docs/rules/bloc.md`                                         |
-| page / mixin / widget / setState / pagination           | `docs/rules/page-mixin.md`                                   |
-| new module, DI, container, cross-module communication   | `docs/rules/module.md`                                       |
-| endpoint, datasource, model, repository impl            | `docs/rules/data-api.md`                                     |
-| domain (entity, repository, usecase, interactor)        | `docs/rules/domain.md`                                       |
-| route, navigation, args, bottom sheet, dialog           | `docs/rules/navigation.md`                                   |
-| UI, spacing, padding, color, font, component            | `docs/rules/ui.md`                                           |
-| text, translation, new l10n key                         | `docs/rules/l10n.md`                                         |
-| websocket, audio, long-lived service                    | `docs/rules/service.md`                                      |
-| work inside `packages/*` (component, theme, constant)   | `docs/rules/packages.md`                                     |
-| test (unit, bloc, repo, mocktail)                       | `docs/rules/testing.md`                                      |
-| guard message, adding a new check                       | `.claude/rules/flutter-architecture.md`                      |
-| new module skeleton (script)                            | `docs/rules/module.md` + `./scripts/create_module.sh <name>` |
-| "why does this file violate the rule?" — legacy pattern | `.claude/rules/migration-list.md` (style debt)               |
-| agent's own conduct (terminal, editing, planning)       | `.agents/rules/agent-protocol.md`                            |
-| unsure                                                  | this file + the nearest reference file                       |
+## 3. Reference
 
----
+`modules/notifications` is the style reference for every layer, tests included.
 
-## 3. Reference Files — Pattern to Copy
+## 4. Bans (most are checked by `arch-guard`)
 
-All real reference files in the project. **`notifications` is the primary reference module.**
-The `auth` module has legacy naming remnants (`domain/repos/`, `AuthRepo`) —
-take only the form/OTP page+mixin pattern from it, not the naming
-(`.claude/rules/migration-list.md`).
+| Never                                                                    | Use                                                                                        |
+|--------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| `package:flutter/material.dart`                                          | `package:material_ui/material_ui.dart` + `package:components/components.dart`              |
+| `Navigator`, `MaterialPageRoute`                                         | `context.pushNamed(Routes.x)`, `context.pop(value)`                                        |
+| `showDialog`, `showModalBottomSheet`, callback in `extra`                | a route that returns a value (skill `modal`)                                               |
+| `MediaQuery.of`, `Theme.of`                                              | `context.width/height/padding`, `context.color`, `context.textStyle`                       |
+| `EdgeInsets.all(16)`, `SizedBox(height: 16)`                             | `Dimensions.kPaddingAll16`, `Dimensions.kGap16` or `spacing: 16`                           |
+| `SafeArea(child: Padding(...))`                                          | `SafeAreaWithMinimum(minimum: Dimensions.kPaddingAll16, child: ...)`                       |
+| `Text('literal')`                                                        | `Text(context.l10n.key)`                                                                   |
+| `print`, `debugPrint`                                                    | `logMessage('...', error: e, stackTrace: s)`; never log tokens, OTP, card or personal data |
+| `fromJson` / `toJson`                                                    | `fromMap` / `toMap`                                                                        |
+| list, page or flag stored in a bloc                                      | a field in the page mixin                                                                  |
+| `on<Event>()` without `transformer:`, `BlocBuilder` without `buildWhen:` | always write both                                                                          |
+| another module in imports or `pubspec.yaml`                              | `ModuleInteractor`, `WidgetFactory`, `Routes` (skill `module`)                             |
 
-| What you're writing                    | Reference File                                                                                                        |
-|----------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
-| bloc + event + state                   | `modules/notifications/lib/src/presentation/notifications/bloc/notifications_bloc.dart`                               |
-| multi-operation sealed state           | `modules/notifications/lib/src/presentation/notifications/bloc/notifications_state.dart`                              |
-| paginated list + set-union             | `modules/notifications/lib/src/presentation/notifications/notifications_page.dart` & `mixin/notifications_mixin.dart` |
-| form + validation + auth               | `modules/auth/lib/src/presentation/login/login_page.dart` & `mixin/login_mixin.dart`                                  |
-| OTP / confirmation input               | `modules/auth/lib/src/presentation/otp_login/otp_login_page.dart` & `mixin/otp_login_mixin.dart`                      |
-| edit form + args + pop result          | `modules/profile/lib/src/presentation/edit_profile/edit_profile_page.dart` & `mixin/edit_profile_mixin.dart`          |
-| card entry / formatting                | `modules/payments/lib/src/presentation/add_card/add_card_page.dart` & `mixin/add_card_mixin.dart`                     |
-| dashboard / multi-section screen       | `modules/home/lib/src/presentation/main/home_page.dart` & `mixin/home_mixin.dart`                                     |
-| splash / app bootstrap                 | `modules/initial/lib/src/presentation/splash/splash_page.dart` & `mixin/splash_mixin.dart`                            |
-| navigation shell / tabs                | `modules/main/lib/src/presentation/main/main_page.dart` & `mixin/main_mixin.dart`                                     |
-| bottom sheet (via route)               | `modules/notifications/lib/src/presentation/notifications_filter_sheet/notifications_filter_sheet.dart`               |
-| dialog (via route)                     | `modules/notifications/lib/src/presentation/clear_notifications_dialog/clear_notifications_dialog.dart`               |
-| router (CupertinoRoute, Sheet, Dialog) | `modules/notifications/lib/src/router/notifications_router.dart`                                                      |
-| args + `.parse()`                      | `modules/notifications/lib/src/presentation/notifications_filter_sheet/args/notifications_filter_args.dart`           |
-| domain (entity, repo, usecases)        | `modules/notifications/lib/src/domain/`                                                                               |
-| datasource + model + repo impl         | `modules/notifications/lib/src/data/`                                                                                 |
-| DI (injection)                         | `modules/notifications/lib/src/di/notifications_injection.dart`                                                       |
-| module container                       | `modules/notifications/lib/src/notifications_container.dart`                                                          |
-| widget factory                         | `modules/notifications/lib/src/presentation/notifications/factory/notification_item_factory.dart`                     |
-| module interactor                      | `modules/notifications/lib/src/domain/interactor/get_unread_notifications_count_interactor.dart`                      |
-| full test suite                        | `modules/notifications/test/notifications_test.dart`                                                                  |
+Weakening a guard check, a test or a hook to make code pass is not a fix.
 
----
+## 5. Skills: open only the one you need
 
-## 4–6. Structure, Hard Bans, Naming
+`.agents/skills/<name>/SKILL.md`
 
-Module folder structure, module boundary rules, the `❌/✅` ban table, and naming/class
-modifier rules live in `.claude/skills/flutter-conventions/SKILL.md`
-(read before editing Dart files — not duplicated here; `.claude/rules/flutter-architecture.md`
-autoloads on Dart edits in Claude Code).
+| Task                                                  | Skill      |
+|-------------------------------------------------------|------------|
+| bloc, event, state, transformer                       | `bloc`     |
+| page, mixin, list, pagination, form                   | `page`     |
+| bottom sheet, dialog, route, args                     | `modal`    |
+| API call: data source, model, repository, usecase, DI | `endpoint` |
+| new module, talking to another module                 | `module`   |
+| spacing, colors, text styles, widgets                 | `ui`       |
+| user-facing text                                      | `l10n`     |
+| tests                                                 | `test`     |
+| guard message, new guard check                        | `guard`    |
+| websocket, audio, long-lived client                   | `service`  |
+| code inside `packages/*`                              | `packages` |
 
----
+## 6. Generator
 
-## 7. Quality Gate — NOT During the Turn
+```
+python3 scripts/gen.py feature <module> <name>   # list: entity → model → usecase → bloc → page + tests
+python3 scripts/gen.py form    <module> <name>   # submit form: usecase with params → bloc → page + test
+python3 scripts/gen.py sheet   <module> <name>   # bottom sheet with args
+python3 scripts/gen.py dialog  <module> <name>   # confirm dialog
+./scripts/create_module.sh <name>                # whole module, wired into the app
+```
 
-These commands are **banned** during a turn (`PreToolUse` hook blocks them):
-`flutter analyze`, `dart analyze`, `flutter test`, `dart test`, `./scripts/test_module.sh`,
-`./scripts/verify.sh`, `flutter pub get`, `flutter clean`, `flutter build`, `dart format ./`,
-`dart fix --apply`.
+Feature names are plural (`orders`), form names are verb + noun (`add_order`). It never overwrites a file. It also adds the
+route, DI, router, repository and test lines to the shared files and prints any line it could not place.
 
-Reason: in a multi-module project, this wastes 2–5 minutes and tokens every turn.
+## 7. Turn policy
 
-| Stage            | What                                                           | When                      | Time       |
-|------------------|----------------------------------------------------------------|---------------------------|------------|
-| PostToolUse hook | `arch-guard.sh` (Claude Code; other agents run guard manually) | every Write/Edit          | ~50 ms     |
-| Stop hook        | `dart format` + guard scan — changed file only (Claude Code)   | end of turn               | ~2 s       |
-| verify / commit  | format check + `dart analyze` + tests (`./scripts/verify.sh`)  | manual or `git commit`    | 5–25 s     |
-| CI               | full tests + `flutter analyze`                                 | PR                        | background |
-
-The only check allowed during a turn — guard scan (~1 s, doesn't invoke flutter):
-`bash scripts/arch_guard_scan.sh --changed`.
-Manual, if the developer wants: `bash scripts/analyze_changed.sh` or `./scripts/verify.sh`.
-
-### Self-check at end of turn (model does this itself, no command)
-
-- [ ] Reference file opened, style copied
-- [ ] Nothing from the `flutter-conventions` skill's ❌ table present
-- [ ] No mutable field in BLOC, dependencies are `private final`
-- [ ] Every `on<Event>()` has a `transformer:`; loading-emitting handler has a guard
-- [ ] UI data lives in the mixin; derived value is a getter
-- [ ] Every `BlocBuilder` has `buildWhen`; multi-flow states use named sealed subfamilies
-- [ ] Every modal and dialog is a separate Route (`MaterialSheetRoute`, `MaterialDialogRoute<T>`)
-- [ ] No cross-module dependency added (`pubspec.yaml`)
-- [ ] All text via `context.l10n.*`
-- [ ] Response includes the list of touched files
-
----
-
-## 8. Ready-Made Commands (Slash Commands / Workflows)
-
-Each shows its own needed reference + rules file — no extra file reads.
-
-| Command                         | What it does                                    | Claude Code                    | Other agents                    |
-|---------------------------------|-------------------------------------------------|--------------------------------|---------------------------------|
-| `/bloc <module> <feature>`      | bloc + event + state                            | `.claude/commands/bloc.md`     | `.agents/workflows/bloc.md`     |
-| `/page <module> <feature>`      | page + mixin + route                            | `.claude/commands/page.md`     | `.agents/workflows/page.md`     |
-| `/endpoint <module> <endpoint>` | api_paths + datasource + model + repo + usecase | `.claude/commands/endpoint.md` | `.agents/workflows/endpoint.md` |
-| `/l10n <key> "<text>"`          | 3 `.arb` files + usage                          | `.claude/commands/l10n.md`     | `.agents/workflows/l10n.md`     |
-| `/module <name>`                | new module skeleton + orchestration             | `.claude/commands/module.md`   | `.agents/workflows/module.md`   |
-| `/test <module> <target>`       | test + aggregator wiring                        | `.claude/commands/test.md`     | `.agents/workflows/test.md`     |
-| `/guard`                        | scan and fix guard violations                   | `.claude/commands/guard.md`    | `.agents/workflows/guard.md`    |
-
-You may read these files even without a command — they are a shorthand for §1–§3.
+Banned during a turn: `flutter analyze|test|build|clean|pub get`, `dart analyze|test`, `dart format .`,
+`dart fix --apply`, `./scripts/verify.sh`, `./scripts/test_module.sh`. They run in the Stop hook, pre-merge and CI.
+The one allowed check (about 1 s): `bash scripts/arch_guard_scan.sh --changed`. Run it before finishing if your
+agent has no hooks. The developer runs `./scripts/verify.sh`.

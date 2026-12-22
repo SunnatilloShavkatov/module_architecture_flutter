@@ -1,0 +1,36 @@
+import 'package:components/components.dart';
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:navigation/navigation.dart';
+import 'package:{{module}}/src/presentation/{{name}}_sheet/args/{{name}}_args.dart';
+
+/// Pops with the tapped option of [{{Name}}Args.options].
+class {{Name}}Sheet extends StatelessWidget {
+  const new({required this.args, super.key});
+
+  final {{Name}}Args args;
+
+  @override
+  Widget build(BuildContext context) => SafeAreaWithMinimum(
+    minimum: Dimensions.kPaddingAll16,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Text(context.l10n.appName, style: context.textStyle.defaultW600x20),
+        for (final option in {{Name}}Args.options)
+          ListTile(
+            title: Text(_label(context, option), style: context.textStyle.defaultW400x16),
+            trailing: args.selected == option ? Icon(Icons.check, color: context.color.primary) : null,
+            onTap: () => context.pop(option),
+          ),
+      ],
+    ),
+  );
+
+  String _label(BuildContext context, String option) => switch (option) {
+    {{Name}}Args.active => context.l10n.appName,
+    _ => context.l10n.filterAll,
+  };
+}

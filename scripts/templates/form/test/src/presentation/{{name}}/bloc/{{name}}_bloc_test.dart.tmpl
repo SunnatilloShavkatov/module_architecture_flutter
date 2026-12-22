@@ -1,0 +1,47 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{module}}/src/domain/usecases/{{name}}.dart';
+import 'package:{{module}}/src/presentation/{{name}}/bloc/{{name}}_bloc.dart';
+
+class _Mock{{Name}} extends Mock implements {{Name}};
+
+void main() {
+  late {{Name}}Bloc {{nameCamel}}Bloc;
+  late _Mock{{Name}} mock{{Name}};
+
+  const tServerFailure = ServerFailure(message: 'Server error');
+
+  setUpAll(() => registerFallbackValue(const {{Name}}Params(title: '')));
+
+  setUp(() {
+    mock{{Name}} = _Mock{{Name}}();
+    {{nameCamel}}Bloc = {{Name}}Bloc(mock{{Name}});
+  });
+
+  tearDown(() => {{nameCamel}}Bloc.close());
+
+  test('initial state is {{Name}}InitialState', () {
+    expect({{nameCamel}}Bloc.state, const {{Name}}InitialState());
+  });
+
+  blocTest<{{Name}}Bloc, {{Name}}State>(
+    'emits [loading, success] and passes the title to {{Name}}',
+    setUp: () => when(() => mock{{Name}}(any())).thenAnswer((_) async => const Right(unit)),
+    build: () => {{nameCamel}}Bloc,
+    act: (bloc) => bloc.add(const Submit{{Name}}Event(title: 'Title')),
+    expect: () => const [{{Name}}LoadingState(), {{Name}}SuccessState()],
+    verify: (_) => verify(
+      () => mock{{Name}}(any(that: isA<{{Name}}Params>().having((p) => p.title, 'title', 'Title'))),
+    ).called(1),
+  );
+
+  blocTest<{{Name}}Bloc, {{Name}}State>(
+    'emits [loading, failure] when {{Name}} fails',
+    setUp: () => when(() => mock{{Name}}(any())).thenAnswer((_) async => const Left(tServerFailure)),
+    build: () => {{nameCamel}}Bloc,
+    act: (bloc) => bloc.add(const Submit{{Name}}Event(title: 'Title')),
+    expect: () => const [{{Name}}LoadingState(), {{Name}}FailureState(message: 'Server error')],
+  );
+}

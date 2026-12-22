@@ -4,14 +4,14 @@ sealed class HomeEvent extends Equatable {
   const new();
 }
 
-final class HomeLoadEvent extends HomeEvent {
+final class GetHomeEvent extends HomeEvent {
   const new();
 
   @override
   List<Object?> get props => [];
 }
 
-final class HomeRefreshEvent extends HomeEvent {
+final class RefreshHomeEvent extends HomeEvent {
   const new();
 
   @override

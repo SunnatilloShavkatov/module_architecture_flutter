@@ -1,0 +1,10 @@
+import 'package:{{module}}/src/domain/entities/{{entity}}_entity.dart';
+
+class {{Entity}}Model extends {{Entity}}Entity {
+  const new({required super.id, required super.title});
+
+  factory fromMap(Map<String, dynamic> map) =>
+      {{Entity}}Model(id: '${map['id'] ?? ''}', title: map['title']?.toString() ?? '');
+
+  Map<String, dynamic> toMap() => {'id': id, 'title': title};
+}

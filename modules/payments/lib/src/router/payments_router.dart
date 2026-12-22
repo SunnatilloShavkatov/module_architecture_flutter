@@ -13,7 +13,7 @@ final class PaymentsRouter implements AppRouter<RouteBase> {
       path: Routes.paymentMethods,
       name: Routes.paymentMethods,
       builder: (_, _) => BlocProvider<PaymentMethodsBloc>(
-        create: (_) => di.get<PaymentMethodsBloc>()..add(const PaymentMethodsLoadEvent()),
+        create: (_) => di.get<PaymentMethodsBloc>()..add(const GetPaymentMethodsEvent()),
         child: const PaymentMethodsPage(),
       ),
     ),

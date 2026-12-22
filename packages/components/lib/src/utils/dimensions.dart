@@ -56,6 +56,7 @@ final class Dimensions {
   static const EdgeInsets kPaddingHor8Ver4 = EdgeInsets.symmetric(horizontal: 8, vertical: 4);
   static const EdgeInsets kPaddingHor8Ver2 = EdgeInsets.symmetric(horizontal: 8, vertical: 2);
   static const EdgeInsets kPaddingHor10Ver3 = EdgeInsets.symmetric(horizontal: 10, vertical: 3);
+  static const EdgeInsets kPaddingLeft4Bottom8 = EdgeInsets.only(left: 4, bottom: 8);
   static const EdgeInsets kPaddingLeft12Right6Ver8 = EdgeInsets.only(left: 12, right: 6, top: 8, bottom: 8);
 
   /// border radius

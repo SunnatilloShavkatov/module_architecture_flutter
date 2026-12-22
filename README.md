@@ -25,10 +25,10 @@ Not for a quick prototype or a Todo app, the structure is intentionally strict.
 - **Clean Architecture per module**: `data` → `domain` → `presentation`, plus `di` and `router`
 - **State**: `flutter_bloc` with sealed states, **DI**: `get_it`, **routing**: `go_router`
 - **Errors as values**: `Either<Failure, T>` instead of thrown exceptions
-- **Generator**: `./scripts/create_module.sh <name>` creates a full module skeleton
+- **Generator**: `scripts/gen.py` creates a feature, form, sheet, dialog or whole module from templates
 - **Quality gates**: architecture guard, format, analyze, tests, CI
 - **dev / prod** entry points with encoded environment files and Firebase config
-- **AI-ready**: [AGENTS.md](AGENTS.md), [llms.txt](llms.txt), slash commands and hooks
+- **AI-ready**: [AGENTS.md](AGENTS.md), [llms.txt](llms.txt), skills and hooks for Claude Code, Codex, Antigravity and Cursor
 
 ## Structure
 
@@ -44,8 +44,8 @@ Not for a quick prototype or a Todo app, the structure is intentionally strict.
 │   ├── navigation/         # Routes and navigation contracts
 │   ├── merge_dependencies/ # The only place that knows all modules (app entry)
 │   └── platform_methods/   # Native interop (FFI / JNI)
-├── docs/rules/             # One rules file per topic (bloc, domain, data, ui, l10n, ...)
-├── scripts/                # create_module, verify, arch_guard_scan, test_module
+├── .agents/skills/         # One short recipe per topic (bloc, page, endpoint, ui, l10n, ...)
+├── scripts/                # gen (templates), create_module, verify, arch_guard_scan, test_module
 └── test/
 ```
 
@@ -97,11 +97,18 @@ belong to the original project).
 ## Add a feature module
 
 ```bash
-./scripts/create_module.sh payments_history
+./scripts/create_module.sh orders
 ```
 
-Creates the 6 layers, container, router, DI and a smoke test. Then add the container to
-`MergeDependencies._allContainer` in `packages/merge_dependencies`.
+Creates every layer with one list screen and its tests, and registers the module in
+`packages/navigation` and `packages/merge_dependencies`. Smaller pieces inside a module:
+
+```bash
+python3 scripts/gen.py feature payments refunds      # list screen
+python3 scripts/gen.py form    payments add_refund   # submit form
+python3 scripts/gen.py sheet   payments refund_filter
+python3 scripts/gen.py dialog  payments delete_refund
+```
 
 ## Checks
 
@@ -114,20 +121,18 @@ bash scripts/arch_guard_scan.sh --changed   # architecture rules, ~1 s
 
 ## Working with AI agents
 
-The rules live in one place, [AGENTS.md](AGENTS.md), and each topic has its own short file in
-[docs/rules/](docs/rules/). `CLAUDE.md` and `GEMINI.md` only point there. Agents read a reference
-file, copy its style, and are corrected by the guard on every edit.
+The rules live in one place, [AGENTS.md](AGENTS.md), and each topic has one short skill in
+[.agents/skills/](.agents/skills/). Claude Code, Codex, Antigravity and Cursor all read the same files
+and run the same guard. Setup per agent: [docs/agents.md](docs/agents.md).
 
 - Using the repo through an MCP / GitHub tool or a chat assistant? Start with [llms.txt](llms.txt).
-- Claude Code: slash commands `/bloc`, `/page`, `/endpoint`, `/l10n`, `/module`, `/test`, `/guard`
-  (see [docs/claude_code_setup.md](docs/claude_code_setup.md)).
 
 Note: [AGENTS.md](AGENTS.md) asks agents to reply in Uzbek and write code in English. Change section 0
 if your team uses another language.
 
 ## Documentation
 
-- [docs/README.md](docs/README.md): index of all rules
+- [docs/README.md](docs/README.md): index of the docs
 - [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md)
 
 ## License

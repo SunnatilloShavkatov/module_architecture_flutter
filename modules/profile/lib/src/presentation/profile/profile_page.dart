@@ -21,9 +21,9 @@ class ProfilePage extends StatelessWidget {
           ProfileUpdatedState() => _ProfileContentView(user: state.user),
           ProfileFailureState() => _ProfileFailureView(
             message: state.message,
-            onReload: () => context.read<ProfileBloc>().add(const ProfileInitialEvent()),
+            onReload: () => context.read<ProfileBloc>().add(const GetProfileEvent()),
           ),
-          ProfileSuccessState() => _ProfileContentView(user: state.user),
+          ProfileLoadedState() => _ProfileContentView(user: state.user),
           ProfileUpdatingState() => Dimensions.kZeroBox,
         },
       ),
@@ -31,12 +31,11 @@ class ProfilePage extends StatelessWidget {
     bottomNavigationBar: SafeAreaWithMinimum(
       minimum: Dimensions.kPaddingAll16,
       child: BlocBuilder<ProfileBloc, ProfileState>(
-        buildWhen: (prev, curr) => curr is ProfileSuccessState || curr is ProfileUpdatedState,
-        builder: (_, state) {
-          if (state is! ProfileSuccessState && state is! ProfileUpdatedState) {
-            return const SizedBox.shrink();
-          }
-          return const Text('1.0.0', textAlign: TextAlign.center);
+        buildWhen: (prev, curr) => curr is ProfileLoadedState || curr is ProfileUpdatedState,
+        builder: (_, state) => switch (state) {
+          ProfileLoadedState(:final version) ||
+          ProfileUpdatedState(:final version) => Text(version.version, textAlign: TextAlign.center),
+          _ => Dimensions.kZeroBox,
         },
       ),
     ),
@@ -71,20 +70,16 @@ final class _ProfileContentView extends StatelessWidget {
 
   final ProfileUserEntity user;
 
-  String get displayName {
+  String get _phone => (user.phone ?? '').trim();
+
+  String _displayName(BuildContext context) {
     final name = '${user.firstName} ${user.lastName}'.trim();
-    return name.isEmpty ? 'User' : name;
+    return name.isEmpty ? context.l10n.defaultUserName : name;
   }
 
-  String get initials {
-    final parts = displayName.split(' ');
-    final value = parts.take(2).where((part) => part.isNotEmpty).map((part) => part[0]).join();
-    return value.isEmpty ? 'U' : value.toUpperCase();
-  }
-
-  String get phone {
-    final value = (user.phone ?? '').trim();
-    return value.isEmpty ? '+998 90 123 45 67' : phoneFormat(value);
+  String _initials(BuildContext context) {
+    final parts = _displayName(context).split(' ').where((part) => part.isNotEmpty);
+    return parts.take(2).map((part) => part[0]).join().toUpperCase();
   }
 
   @override
@@ -107,7 +102,7 @@ final class _ProfileContentView extends StatelessWidget {
                 radius: 50,
                 backgroundColor: context.color.background,
                 child: Text(
-                  initials,
+                  _initials(context),
                   style: context.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: context.color.textSecondary,
@@ -116,29 +111,27 @@ final class _ProfileContentView extends StatelessWidget {
               ),
               Dimensions.kGap16,
               Text(
-                displayName,
+                _displayName(context),
                 style: context.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: context.color.textPrimary,
                 ),
               ),
-              Dimensions.kGap4,
-              Text(phone, style: context.textTheme.bodyMedium?.copyWith(color: context.color.textSecondary)),
+              if (_phone.isNotEmpty) ...[
+                Dimensions.kGap4,
+                Text(
+                  phoneFormat(_phone),
+                  style: context.textTheme.bodyMedium?.copyWith(color: context.color.textSecondary),
+                ),
+              ],
               Dimensions.kGap16,
-              ElevatedButton(
+              CustomLoadingButton(
                 onPressed: () async {
                   final result = await context.pushNamed(Routes.editProfile, extra: EditProfileArgs(user: user));
                   if (result is bool && result && context.mounted) {
-                    context.read<ProfileBloc>().add(const ProfileInitialEvent());
+                    context.read<ProfileBloc>().add(const GetProfileEvent());
                   }
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: context.color.primary.withValues(alpha: 0.1),
-                  foregroundColor: context.color.primary,
-                  elevation: 0,
-                  shape: const RoundedRectangleBorder(borderRadius: Dimensions.kBorderRadius24),
-                  padding: Dimensions.kPaddingHor16Ver12,
-                ),
                 child: Text(context.l10n.editProfile),
               ),
             ],
@@ -183,7 +176,7 @@ final class _ProfileSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8, left: 4),
+    padding: Dimensions.kPaddingLeft4Bottom8,
     child: Text(
       title,
       style: context.textTheme.labelMedium?.copyWith(

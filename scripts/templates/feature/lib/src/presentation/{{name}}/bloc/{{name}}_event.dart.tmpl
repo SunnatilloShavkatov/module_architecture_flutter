@@ -1,0 +1,21 @@
+part of '{{name}}_bloc.dart';
+
+sealed class {{Name}}Event extends Equatable {
+  const new();
+}
+
+final class Get{{Name}}Event extends {{Name}}Event {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class GetPaginated{{Name}}Event extends {{Name}}Event {
+  const new({required this.page});
+
+  final int page;
+
+  @override
+  List<Object?> get props => [page];
+}

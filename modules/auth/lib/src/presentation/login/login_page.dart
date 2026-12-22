@@ -15,6 +15,12 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> with LoginMixin {
   @override
+  void dispose() {
+    _disposeMixin();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => BlocConsumer<LoginBloc, LoginState>(
     buildWhen: (prev, curr) => curr is LoginLoadingState || prev is LoginLoadingState,
     listenWhen: (prev, curr) => curr is LoginFailureState || curr is LoginSuccessState,
@@ -49,7 +55,7 @@ class _LoginPageState extends State<LoginPage> with LoginMixin {
                     Text(
                       context.l10n.loginSubtitle,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: context.color.textSecondary),
+                      style: context.textStyle.defaultW400x14.copyWith(color: context.color.textSecondary),
                     ),
                     Dimensions.kGap20,
                     TextFormField(
@@ -61,8 +67,8 @@ class _LoginPageState extends State<LoginPage> with LoginMixin {
                         hintText: 'email@example.com',
                         filled: true,
                         fillColor: context.color.background,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        border: const OutlineInputBorder(
+                          borderRadius: Dimensions.kBorderRadius12,
                           borderSide: BorderSide.none,
                         ),
                       ),
@@ -78,8 +84,8 @@ class _LoginPageState extends State<LoginPage> with LoginMixin {
                         hintText: context.l10n.passwordHint,
                         filled: true,
                         fillColor: context.color.background,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        border: const OutlineInputBorder(
+                          borderRadius: Dimensions.kBorderRadius12,
                           borderSide: BorderSide.none,
                         ),
                         suffixIcon: IconButton(
@@ -88,7 +94,7 @@ class _LoginPageState extends State<LoginPage> with LoginMixin {
                         ),
                       ),
                       validator: _passwordValidator,
-                      onFieldSubmitted: (_) => _loginPressed(),
+                      onFieldSubmitted: (_) => _submitPressed(),
                     ),
                     Dimensions.kGap12,
                     Row(
@@ -107,12 +113,15 @@ class _LoginPageState extends State<LoginPage> with LoginMixin {
                     ),
                     if (_errorMessage != null) ...[
                       Dimensions.kGap8,
-                      Text(_errorMessage!, style: TextStyle(color: context.colorScheme.error)),
+                      Text(
+                        _errorMessage!,
+                        style: context.textStyle.defaultW400x14.copyWith(color: context.colorScheme.error),
+                      ),
                     ],
                     Dimensions.kGap12,
                     CustomLoadingButton(
                       isLoading: state is LoginLoadingState,
-                      onPressed: _loginPressed,
+                      onPressed: _submitPressed,
                       child: Text(context.l10n.loginButton),
                     ),
                     Dimensions.kGap8,

@@ -10,16 +10,16 @@ part 'payment_methods_state.dart';
 final class PaymentMethodsBloc extends Bloc<PaymentMethodsEvent, PaymentMethodsState> {
   new(this._getPaymentMethods, this._addPaymentMethod, this._deletePaymentMethod)
     : super(const PaymentMethodsInitialState()) {
-    on<PaymentMethodsLoadEvent>(_getPaymentMethodsHandler, transformer: droppable());
-    on<PaymentMethodAddEvent>(_addPaymentMethodHandler, transformer: throttle());
-    on<PaymentMethodDeleteEvent>(_deletePaymentMethodHandler, transformer: throttle());
+    on<GetPaymentMethodsEvent>(_getPaymentMethodsHandler, transformer: droppable());
+    on<AddPaymentMethodEvent>(_addPaymentMethodHandler, transformer: throttle());
+    on<DeletePaymentMethodEvent>(_deletePaymentMethodHandler, transformer: throttle());
   }
 
   final GetPaymentMethods _getPaymentMethods;
   final AddPaymentMethod _addPaymentMethod;
   final DeletePaymentMethod _deletePaymentMethod;
 
-  Future<void> _getPaymentMethodsHandler(PaymentMethodsLoadEvent event, Emitter<PaymentMethodsState> emit) async {
+  Future<void> _getPaymentMethodsHandler(GetPaymentMethodsEvent event, Emitter<PaymentMethodsState> emit) async {
     if (state is PaymentMethodsLoadingState) {
       return;
     }
@@ -27,11 +27,11 @@ final class PaymentMethodsBloc extends Bloc<PaymentMethodsEvent, PaymentMethodsS
     final result = await _getPaymentMethods();
     result.fold(
       (failure) => emit(PaymentMethodsFailureState(message: failure.message)),
-      (paymentMethods) => emit(PaymentMethodsSuccessState(paymentMethods: paymentMethods)),
+      (paymentMethods) => emit(PaymentMethodsLoadedState(paymentMethods: paymentMethods)),
     );
   }
 
-  Future<void> _addPaymentMethodHandler(PaymentMethodAddEvent event, Emitter<PaymentMethodsState> emit) async {
+  Future<void> _addPaymentMethodHandler(AddPaymentMethodEvent event, Emitter<PaymentMethodsState> emit) async {
     if (state is PaymentMethodsLoadingState) {
       return;
     }
@@ -53,12 +53,11 @@ final class PaymentMethodsBloc extends Bloc<PaymentMethodsEvent, PaymentMethodsS
     final listResult = await _getPaymentMethods();
     listResult.fold(
       (failure) => emit(PaymentMethodsFailureState(message: failure.message)),
-      (paymentMethods) =>
-          emit(PaymentMethodsActionSuccessState(message: 'Card added successfully', paymentMethods: paymentMethods)),
+      (paymentMethods) => emit(AddPaymentMethodSuccessState(paymentMethods: paymentMethods)),
     );
   }
 
-  Future<void> _deletePaymentMethodHandler(PaymentMethodDeleteEvent event, Emitter<PaymentMethodsState> emit) async {
+  Future<void> _deletePaymentMethodHandler(DeletePaymentMethodEvent event, Emitter<PaymentMethodsState> emit) async {
     if (state is PaymentMethodsLoadingState) {
       return;
     }
@@ -72,8 +71,7 @@ final class PaymentMethodsBloc extends Bloc<PaymentMethodsEvent, PaymentMethodsS
     final listResult = await _getPaymentMethods();
     listResult.fold(
       (failure) => emit(PaymentMethodsFailureState(message: failure.message)),
-      (paymentMethods) =>
-          emit(PaymentMethodsActionSuccessState(message: 'Card deleted successfully', paymentMethods: paymentMethods)),
+      (paymentMethods) => emit(DeletePaymentMethodSuccessState(paymentMethods: paymentMethods)),
     );
   }
 }

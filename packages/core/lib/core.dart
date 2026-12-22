@@ -30,7 +30,7 @@ export 'src/core_abstractions/page_factory.dart';
 export 'src/core_abstractions/widget_factory.dart';
 export 'src/core_container.dart';
 export 'src/di/app_injector.dart';
-export 'src/di/core_injection.dart';
+export 'src/di/core_injection.dart' show CoreInjection;
 export 'src/either/either.dart';
 export 'src/entities/notification_item_args.dart';
 export 'src/enums/rest_types.dart';

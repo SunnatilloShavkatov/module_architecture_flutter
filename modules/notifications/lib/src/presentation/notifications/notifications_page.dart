@@ -44,7 +44,11 @@ class _NotificationsPageState extends State<NotificationsPage> with Notification
       body: SafeAreaWithMinimum(
         minimum: Dimensions.kPaddingAll16,
         child: BlocBuilder<NotificationsBloc, NotificationsState>(
-          buildWhen: (_, curr) => curr is NotificationListState,
+          // These two actions change the list held by the mixin, so they must rebuild it too.
+          buildWhen: (_, curr) =>
+              curr is NotificationListState ||
+              curr is NotificationMarkReadSuccessState ||
+              curr is NotificationClearAllSuccessState,
           builder: (context, state) {
             if (state is NotificationsLoadingState) {
               return const Center(child: CustomCircularProgressIndicator());

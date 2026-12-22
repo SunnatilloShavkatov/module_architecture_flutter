@@ -1,0 +1,31 @@
+name: {{module}}
+version: 0.0.1
+homepage: "none"
+publish_to: "none"
+description: "{{Module}} module."
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  # packages
+  core:
+    path: ../../packages/core
+  components:
+    path: ../../packages/components
+  navigation:
+    path: ../../packages/navigation
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.5
+  bloc_test: ^10.0.0
+  analysis_lints: ^1.2.2
+
+flutter:
+  uses-material-design: true

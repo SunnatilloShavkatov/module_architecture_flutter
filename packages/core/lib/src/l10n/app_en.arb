@@ -75,5 +75,10 @@
   "filterAll": "All",
   "filterUnread": "Unread",
   "filterRead": "Read",
-  "noItems": "No items"
+  "noItems": "No items",
+  "pageNotFound": "Page not found",
+  "noInternetTitle": "No internet connection",
+  "noInternetSubtitle": "Check your internet connection",
+  "defaultUserName": "User",
+  "cardDeletedSuccess": "Card deleted successfully"
 }

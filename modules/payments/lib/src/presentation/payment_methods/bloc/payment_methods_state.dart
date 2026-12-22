@@ -18,7 +18,7 @@ final class PaymentMethodsLoadingState extends PaymentMethodsState {
   List<Object?> get props => [];
 }
 
-final class PaymentMethodsSuccessState extends PaymentMethodsState {
+final class PaymentMethodsLoadedState extends PaymentMethodsState {
   const new({required this.paymentMethods});
 
   final List<PaymentMethodEntity> paymentMethods;
@@ -27,14 +27,22 @@ final class PaymentMethodsSuccessState extends PaymentMethodsState {
   List<Object?> get props => [paymentMethods];
 }
 
-final class PaymentMethodsActionSuccessState extends PaymentMethodsState {
-  const new({required this.message, required this.paymentMethods});
+final class AddPaymentMethodSuccessState extends PaymentMethodsState {
+  const new({required this.paymentMethods});
 
-  final String message;
   final List<PaymentMethodEntity> paymentMethods;
 
   @override
-  List<Object?> get props => [message, paymentMethods];
+  List<Object?> get props => [paymentMethods];
+}
+
+final class DeletePaymentMethodSuccessState extends PaymentMethodsState {
+  const new({required this.paymentMethods});
+
+  final List<PaymentMethodEntity> paymentMethods;
+
+  @override
+  List<Object?> get props => [paymentMethods];
 }
 
 final class PaymentMethodsFailureState extends PaymentMethodsState {

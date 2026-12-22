@@ -1,0 +1,14 @@
+import 'package:core/core.dart';
+import 'package:navigation/navigation.dart';
+import 'package:{{module}}/src/di/{{module}}_injection.dart';
+import 'package:{{module}}/src/router/{{module}}_router.dart';
+
+final class {{Module}}Container implements ModuleContainer {
+  const new();
+
+  @override
+  AppRouter<RouteBase> get router => const {{Module}}Router();
+
+  @override
+  Injection get injection => const {{Module}}Injection();
+}

@@ -1,0 +1,13 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'src/{{module}}_container_test.dart' as container_test;
+import 'src/data/repository/{{module}}_repository_impl_test.dart' as repository_test;
+import 'src/router/{{module}}_router_test.dart' as router_test;
+
+void main() {
+  group('{{Module}} Module Tests', () {
+    container_test.main();
+    router_test.main();
+    repository_test.main();
+  });
+}

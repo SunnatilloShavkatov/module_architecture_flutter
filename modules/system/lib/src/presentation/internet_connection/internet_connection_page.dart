@@ -9,10 +9,10 @@ class InternetConnectionPage extends StatefulWidget {
   const new({super.key});
 
   @override
-  InternetConnectionPageState createState() => InternetConnectionPageState();
+  State<InternetConnectionPage> createState() => _InternetConnectionPageState();
 }
 
-class InternetConnectionPageState extends State<InternetConnectionPage> {
+class _InternetConnectionPageState extends State<InternetConnectionPage> {
   late StreamSubscription<List<ConnectivityResult>> _connectivityChangedListener;
   final ValueNotifier<bool> _isLoaded = ValueNotifier<bool>(false);
 
@@ -41,19 +41,19 @@ class InternetConnectionPageState extends State<InternetConnectionPage> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
-            'Нет доступа к интернету',
+            context.l10n.noInternetTitle,
             style: context.textStyle.defaultW600x20.copyWith(color: context.color.textPrimary),
             textAlign: TextAlign.center,
           ),
           Dimensions.kGap12,
           Text(
-            'Проверьте подключение к интернету',
+            context.l10n.noInternetSubtitle,
             style: context.textStyle.defaultW400x16.copyWith(color: context.color.textSecondary),
             textAlign: TextAlign.center,
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
+      bottomNavigationBar: SafeAreaWithMinimum(
         minimum: Dimensions.kPaddingAll16,
         child: ValueListenableBuilder<bool>(
           valueListenable: _isLoaded,

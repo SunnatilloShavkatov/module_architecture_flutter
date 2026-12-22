@@ -4,14 +4,14 @@ sealed class ProfileEvent extends Equatable {
   const new();
 }
 
-final class ProfileInitialEvent extends ProfileEvent {
+final class GetProfileEvent extends ProfileEvent {
   const new();
 
   @override
   List<Object?> get props => [];
 }
 
-final class UpdateProfilePressedEvent extends ProfileEvent {
+final class UpdateProfileEvent extends ProfileEvent {
   const new({
     required this.username,
     required this.firstName,

@@ -1,0 +1,30 @@
+part of '../{{name}}_page.dart';
+
+mixin {{Name}}Mixin on State<{{Name}}Page> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _titleController = TextEditingController();
+
+  void _handleStates(BuildContext context, {{Name}}State state) {
+    if (state is {{Name}}SuccessState) {
+      context.pop(true);
+    } else if (state is {{Name}}FailureState) {
+      showErrorMessage(context, message: state.message);
+    }
+  }
+
+  String? _requiredValidator(String? value) =>
+      value == null || value.trim().isEmpty ? context.l10n.fieldRequired : null;
+
+  void _submitPressed() {
+    if (_formKey.currentState?.validate() != true) {
+      return;
+    }
+    bloc.add(Submit{{Name}}Event(title: _titleController.text.trim()));
+  }
+
+  void _disposeMixin() {
+    _titleController.dispose();
+  }
+
+  {{Name}}Bloc get bloc => context.read<{{Name}}Bloc>();
+}

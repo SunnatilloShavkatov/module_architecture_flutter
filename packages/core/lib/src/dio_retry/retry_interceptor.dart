@@ -4,21 +4,25 @@ import 'package:dio/dio.dart';
 
 part 'http_status_codes.dart';
 
+const String _kAuthorization = 'Authorization';
+
 typedef RetryEvaluator = FutureOr<bool> Function(DioException error, int attempt);
-typedef RefreshTokenFunction = Future<void> Function();
-typedef AccessTokenGetter = Future<String> Function();
-typedef ForbiddenFunction = Future<void> Function();
+typedef AccessTokenGetter = Future<String?> Function();
+typedef HasProfileGetter = bool Function();
+typedef SessionExpiredFunction = Future<void> Function();
 typedef ToNoInternetPageNavigator = Future<void> Function();
 
-/// An interceptor that will try to send failed request again
+/// Sends a failed request again when the failure is temporary, and ends the session on 401/403.
+///
+/// There is no refresh token, so a 401 is never retried.
 class RetryInterceptor extends Interceptor {
   new({
     required this.dio,
     required this.logPrint,
     this.retries = 1,
-    this.refreshTokenFunction,
-    this.accessTokenGetter,
-    this.forbiddenFunction,
+    required this.accessTokenGetter,
+    required this.hasProfileGetter,
+    required this.sessionExpiredFunction,
     required this.toNoInternetPageNavigator,
     this.retryDelays = const [Duration(seconds: 1)],
   });
@@ -26,14 +30,14 @@ class RetryInterceptor extends Interceptor {
   /// The original dio
   final Dio dio;
 
-  ///refresh token functions get api client
-  final RefreshTokenFunction? refreshTokenFunction;
-
-  ///refresh token functions get api client
-  final ForbiddenFunction? forbiddenFunction;
+  /// Ends the current session (logout)
+  final SessionExpiredFunction sessionExpiredFunction;
 
   /// Access token getter from storage
-  final AccessTokenGetter? accessTokenGetter;
+  final AccessTokenGetter accessTokenGetter;
+
+  /// Whether a user is logged in, even when the token itself is missing
+  final HasProfileGetter hasProfileGetter;
 
   /// ToNoInternetPage navigate
   final ToNoInternetPageNavigator toNoInternetPageNavigator;
@@ -51,9 +55,9 @@ class RetryInterceptor extends Interceptor {
   /// the last value of [retryDelays] will be used.
   final List<Duration> retryDelays;
 
-  /// Guard flag so that [forbiddenFunction] is only called once
-  /// even when multiple parallel requests all receive a 403.
-  bool _isForbiddenHandled = false;
+  /// Guard flag so that [sessionExpiredFunction] is only called once
+  /// even when multiple parallel requests all receive a 401 or 403.
+  bool _isSessionExpiring = false;
 
   /// Returns true only if the response hasn't been cancelled or got
   /// a bad status code.
@@ -62,20 +66,6 @@ class RetryInterceptor extends Interceptor {
     if (error.type == DioExceptionType.badResponse) {
       final int statusCode = error.response?.statusCode ?? 500;
       shouldRetry = isRetryAble(statusCode);
-      if (statusCode == 401) {
-        await refreshTokenFunction?.call();
-        shouldRetry = true;
-      } else if (statusCode == 403) {
-        if (!_isForbiddenHandled) {
-          _isForbiddenHandled = true;
-          try {
-            await forbiddenFunction?.call();
-          } finally {
-            _isForbiddenHandled = false;
-          }
-        }
-        shouldRetry = false;
-      }
     } else if (error.type == DioExceptionType.connectionError) {
       await toNoInternetPageNavigator();
       shouldRetry = true;
@@ -85,8 +75,54 @@ class RetryInterceptor extends Interceptor {
     return shouldRetry;
   }
 
+  /// A 401 for a login request (wrong password or OTP), or for a token that was already replaced,
+  /// says nothing about the active session, so it must not log the user out.
+  Future<bool> _isActiveSessionRejected(RequestOptions options) async {
+    final String? token = await accessTokenGetter();
+    if (token == null || token.isEmpty) {
+      return hasProfileGetter();
+    }
+    return options.headers[_kAuthorization] == 'Bearer $token';
+  }
+
+  Future<void> _expireSession(RequestOptions options) async {
+    if (_isSessionExpiring) {
+      return;
+    }
+    _isSessionExpiring = true;
+    try {
+      if (await _isActiveSessionRejected(options)) {
+        await sessionExpiredFunction();
+      }
+    } catch (e, s) {
+      // Must not escape: an unhandled error here leaves the request pending forever.
+      logPrint('session expire error: $e $s');
+    } finally {
+      _isSessionExpiring = false;
+    }
+  }
+
+  /// A request whose session ended while it waited must not be sent again, least of all as another user.
+  Future<bool> _canResend(RequestOptions options) async {
+    final Object? authorization = options.headers[_kAuthorization];
+    if (authorization == null) {
+      return true;
+    }
+    try {
+      return authorization == 'Bearer ${await accessTokenGetter()}';
+    } catch (e, s) {
+      logPrint('access token read error: $e $s');
+      return false;
+    }
+  }
+
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    final int? statusCode = err.response?.statusCode;
+    if (statusCode == 401 || statusCode == 403) {
+      await _expireSession(err.requestOptions);
+      return super.onError(err, handler);
+    }
     if (err.requestOptions.disableRetry) {
       return super.onError(err, handler);
     }
@@ -110,11 +146,9 @@ class RetryInterceptor extends Interceptor {
     if (delay != Duration.zero) {
       await Future<void>.delayed(delay);
     }
-    final Map<String, dynamic> header = <String, dynamic>{}..addAll(err.requestOptions.headers);
-    if (accessTokenGetter != null) {
-      header['Authorization'] = await accessTokenGetter!();
+    if (!await _canResend(err.requestOptions)) {
+      return super.onError(err, handler);
     }
-    err.requestOptions.headers = header;
     try {
       await dio.fetch<void>(err.requestOptions).then((value) => handler.resolve(value));
     } on DioException catch (e, s) {

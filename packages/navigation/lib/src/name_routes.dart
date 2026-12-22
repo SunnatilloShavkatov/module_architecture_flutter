@@ -29,7 +29,7 @@ final class Routes {
   static const String notificationsFilterSheet = '/notifications-filter-sheet';
   static const String clearNotificationsDialog = '/clear-notifications-dialog';
 
-  /// payment
+  /// payments
   static const String paymentMethods = '/payment-methods';
   static const String addCard = '/add-card';
 }

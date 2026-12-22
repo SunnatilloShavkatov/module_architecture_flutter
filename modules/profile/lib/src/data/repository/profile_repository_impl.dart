@@ -6,22 +6,22 @@ import 'package:profile/src/domain/entities/profile_user_entity.dart';
 import 'package:profile/src/domain/repository/profile_repository.dart';
 
 final class ProfileRepositoryImpl implements ProfileRepository {
-  const new(this._remoteSource, this._localSource);
+  const new(this._remoteDataSource, this._localDataSource);
 
-  final ProfileLocalDataSource _localSource;
-  final ProfileRemoteDataSource _remoteSource;
+  final ProfileLocalDataSource _localDataSource;
+  final ProfileRemoteDataSource _remoteDataSource;
 
   @override
   ResultFuture<ProfileUserEntity> getProfileUser() async {
     ProfileUserModel? cached;
     try {
-      cached = _localSource.getProfileUser();
+      cached = _localDataSource.getProfileUser();
     } catch (_) {
       // local cache read failed, proceed without cache
     }
     try {
-      final result = await _remoteSource.getProfileUser();
-      await _localSource.saveProfileUser(result);
+      final result = await _remoteDataSource.getProfileUser();
+      await _localDataSource.saveProfileUser(result);
       return Right(result);
     } on ServerException catch (error) {
       if (cached != null) {
@@ -45,14 +45,14 @@ final class ProfileRepositoryImpl implements ProfileRepository {
     required String specialization,
   }) async {
     try {
-      final result = await _remoteSource.updateProfile(
+      final result = await _remoteDataSource.updateProfile(
         username: username,
         firstName: firstName,
         lastName: lastName,
         phone: phone,
         specialization: specialization,
       );
-      await _localSource.saveProfileUser(result);
+      await _localDataSource.saveProfileUser(result);
       return Right(result);
     } on ServerException catch (error) {
       return Left(error.failure);

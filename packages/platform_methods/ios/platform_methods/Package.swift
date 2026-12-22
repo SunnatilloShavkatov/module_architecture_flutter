@@ -10,28 +10,28 @@ let package = Package(
         .library(name: "platform-methods", targets: ["platform_methods"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/kishikawakatsumi/KeychainAccess", from: "4.2.2"),
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
     ],
     targets: [
+        // The generated Objective-C wrapper Dart calls PlatformMethodsApi through (see tool/ffigen.dart).
+        .target(
+            name: "platform_methods_c",
+            path: "Sources/platform_methods_c",
+            publicHeadersPath: "include",
+            cSettings: [
+                .headerSearchPath("."),
+            ]
+        ),
         .target(
             name: "platform_methods",
             dependencies: [
-                "platform_methods_objc_gen",
-                .product(name: "KeychainAccess", package: "KeychainAccess"),
+                "platform_methods_c",
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
             ],
             path: "Sources/platform_methods",
             resources: [
                 .process("Resources/PrivacyInfo.xcprivacy"),
             ]
-        ),
-        // Objective-C glue emitted by Pigeon (useFfi) for the async host methods.
-        .target(
-            name: "platform_methods_objc_gen",
-            dependencies: [],
-            path: "Sources/platform_methods_objc_gen",
-            publicHeadersPath: "."
         ),
     ]
 )

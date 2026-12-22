@@ -1,0 +1,35 @@
+part of '{{name}}_bloc.dart';
+
+sealed class {{Name}}State extends Equatable {
+  const new();
+}
+
+final class {{Name}}InitialState extends {{Name}}State {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class {{Name}}LoadingState extends {{Name}}State {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class {{Name}}SuccessState extends {{Name}}State {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class {{Name}}FailureState extends {{Name}}State {
+  const new({required this.message});
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

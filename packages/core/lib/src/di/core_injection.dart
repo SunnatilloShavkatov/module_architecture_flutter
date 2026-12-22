@@ -73,10 +73,10 @@ final class CoreInjection implements Injection {
     di.get<Dio>().interceptors.addAll(<Interceptor>[
       RetryInterceptor(
         dio: di.get<Dio>(),
-        accessTokenGetter: () async => await di.get<LocalSource>().accessToken ?? '',
+        accessTokenGetter: () => di.get<LocalSource>().accessToken,
+        hasProfileGetter: () => di.get<LocalSource>().hasProfile,
         toNoInternetPageNavigator: di.get<AppNavigationService>().navigateToNoInternet,
-        forbiddenFunction: () => _onLogout(di),
-        refreshTokenFunction: () => _onLogout(di),
+        sessionExpiredFunction: () => onLogout(di),
         logPrint: (String message) {
           logMessage('dio: $message');
         },
@@ -132,7 +132,10 @@ Future<Uint8List> _getOrCreateHiveKey(FlutterSecureStorage storage) async {
   }
 }
 
-Future<void> _onLogout(Injector di) async {
+@visibleForTesting
+Future<void> onLogout(Injector di) async {
+  // First, so that no new request leaves with the old token while storage is being cleared.
+  di.get<NetworkProvider>().clearAccessToken();
   try {
     await Future.wait(<Future<void>>[
       // FirebaseAuth.instance.signOut(),
@@ -141,7 +144,12 @@ Future<void> _onLogout(Injector di) async {
   } on Exception catch (e, s) {
     logMessage('Error: ', error: e, stackTrace: s);
   }
-  await di.get<LocalSource>().clear();
+  try {
+    await di.get<LocalSource>().clear();
+  } catch (e, s) {
+    // The Dio token is already gone, so the user must still leave the dead session.
+    logMessage('Failed to clear local storage on logout', error: e, stackTrace: s);
+  }
   final nav = di.get<AppNavigationService>();
   if (nav.isCurrentPath('/')) {
     return;

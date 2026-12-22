@@ -1,0 +1,18 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{module}}/src/data/models/{{entity}}_model.dart';
+import 'package:{{module}}/src/domain/entities/{{entity}}_entity.dart';
+
+void main() {
+  const t{{Entity}}Model = {{Entity}}Model(id: '1', title: 'Title');
+  const tMap = <String, dynamic>{'id': '1', 'title': 'Title'};
+
+  test('is a {{Entity}}Entity', () => expect(t{{Entity}}Model, isA<{{Entity}}Entity>()));
+
+  test('fromMap parses a full map', () => expect({{Entity}}Model.fromMap(tMap), t{{Entity}}Model));
+
+  test('fromMap survives missing fields', () {
+    expect({{Entity}}Model.fromMap(const <String, dynamic>{}), const {{Entity}}Model(id: '', title: ''));
+  });
+
+  test('toMap returns the same map', () => expect(t{{Entity}}Model.toMap(), tMap));
+}

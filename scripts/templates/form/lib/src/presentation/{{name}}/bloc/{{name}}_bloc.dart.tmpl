@@ -1,0 +1,25 @@
+import 'package:core/core.dart';
+import 'package:{{module}}/src/domain/usecases/{{name}}.dart';
+
+part '{{name}}_event.dart';
+part '{{name}}_state.dart';
+
+final class {{Name}}Bloc extends Bloc<{{Name}}Event, {{Name}}State> {
+  new(this._{{nameCamel}}) : super(const {{Name}}InitialState()) {
+    on<Submit{{Name}}Event>(_submit{{Name}}Handler, transformer: throttle());
+  }
+
+  final {{Name}} _{{nameCamel}};
+
+  Future<void> _submit{{Name}}Handler(Submit{{Name}}Event event, Emitter<{{Name}}State> emit) async {
+    if (state is {{Name}}LoadingState) {
+      return;
+    }
+    emit(const {{Name}}LoadingState());
+    final result = await _{{nameCamel}}({{Name}}Params(title: event.title));
+    result.fold(
+      (failure) => emit({{Name}}FailureState(message: failure.message)),
+      (_) => emit(const {{Name}}SuccessState()),
+    );
+  }
+}

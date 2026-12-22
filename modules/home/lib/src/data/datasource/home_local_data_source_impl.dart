@@ -1,6 +1,6 @@
 part of 'home_local_data_source.dart';
 
-class HomeLocalDataSourceImpl implements HomeLocalDataSource {
+final class HomeLocalDataSourceImpl implements HomeLocalDataSource {
   const new(this._localSource);
 
   final LocalSource _localSource;

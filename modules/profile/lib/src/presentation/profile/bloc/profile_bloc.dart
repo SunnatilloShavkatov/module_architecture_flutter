@@ -7,17 +7,17 @@ part 'profile_event.dart';
 
 part 'profile_state.dart';
 
-class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
+final class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   new(this._getProfileUser, this._updateProfileUser, this._di) : super(const ProfileInitialState()) {
-    on<ProfileInitialEvent>(_getProfileUserHandler, transformer: droppable());
-    on<UpdateProfilePressedEvent>(_updateProfileHandler, transformer: throttle());
+    on<GetProfileEvent>(_getProfileHandler, transformer: droppable());
+    on<UpdateProfileEvent>(_updateProfileHandler, transformer: throttle());
   }
 
   final GetProfileUser _getProfileUser;
   final UpdateProfileUser _updateProfileUser;
   final Injector _di;
 
-  Future<void> _getProfileUserHandler(ProfileInitialEvent event, Emitter<ProfileState> emit) async {
+  Future<void> _getProfileHandler(GetProfileEvent event, Emitter<ProfileState> emit) async {
     if (state is LoadingState) {
       return;
     }
@@ -26,11 +26,11 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     final result = await _getProfileUser();
     result.fold(
       (failure) => emit(ProfileFailureState(message: failure.message)),
-      (user) => emit(ProfileSuccessState(user: user, version: version)),
+      (user) => emit(ProfileLoadedState(user: user, version: version)),
     );
   }
 
-  Future<void> _updateProfileHandler(UpdateProfilePressedEvent event, Emitter<ProfileState> emit) async {
+  Future<void> _updateProfileHandler(UpdateProfileEvent event, Emitter<ProfileState> emit) async {
     if (state is LoadingState) {
       return;
     }

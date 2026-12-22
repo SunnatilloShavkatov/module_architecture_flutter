@@ -1,0 +1,58 @@
+part of '{{name}}_bloc.dart';
+
+sealed class {{Name}}State extends Equatable {
+  const new();
+}
+
+final class {{Name}}InitialState extends {{Name}}State {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// States of the list. An action (delete, mark as read) gets its own sealed subfamily.
+sealed class {{Name}}ListState extends {{Name}}State {
+  const new();
+}
+
+final class {{Name}}LoadingState extends {{Name}}ListState {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class {{Name}}LoadedState extends {{Name}}ListState {
+  const new({required this.{{nameCamel}}});
+
+  final List<{{Entity}}Entity> {{nameCamel}};
+
+  @override
+  List<Object?> get props => [{{nameCamel}}];
+}
+
+final class {{Name}}PaginationLoadingState extends {{Name}}ListState {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class {{Name}}PaginationLoadedState extends {{Name}}ListState {
+  const new({required this.{{nameCamel}}});
+
+  final List<{{Entity}}Entity> {{nameCamel}};
+
+  @override
+  List<Object?> get props => [{{nameCamel}}];
+}
+
+final class {{Name}}FailureState extends {{Name}}ListState {
+  const new({required this.message});
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

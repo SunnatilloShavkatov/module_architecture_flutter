@@ -1,0 +1,39 @@
+import 'package:core/core.dart';
+import 'package:{{module}}/src/domain/entities/{{entity}}_entity.dart';
+import 'package:{{module}}/src/domain/usecases/get_{{name}}.dart';
+
+part '{{name}}_event.dart';
+part '{{name}}_state.dart';
+
+final class {{Name}}Bloc extends Bloc<{{Name}}Event, {{Name}}State> {
+  new(this._get{{Name}}) : super(const {{Name}}InitialState()) {
+    on<Get{{Name}}Event>(_get{{Name}}Handler, transformer: droppable());
+    on<GetPaginated{{Name}}Event>(_getPaginated{{Name}}Handler, transformer: droppable());
+  }
+
+  final Get{{Name}} _get{{Name}};
+
+  Future<void> _get{{Name}}Handler(Get{{Name}}Event event, Emitter<{{Name}}State> emit) async {
+    if (state is {{Name}}LoadingState) {
+      return;
+    }
+    emit(const {{Name}}LoadingState());
+    final result = await _get{{Name}}(const Get{{Name}}Params(page: 1));
+    result.fold(
+      (failure) => emit({{Name}}FailureState(message: failure.message)),
+      ({{nameCamel}}) => emit({{Name}}LoadedState({{nameCamel}}: {{nameCamel}})),
+    );
+  }
+
+  Future<void> _getPaginated{{Name}}Handler(GetPaginated{{Name}}Event event, Emitter<{{Name}}State> emit) async {
+    if (state is {{Name}}LoadingState || state is {{Name}}PaginationLoadingState) {
+      return;
+    }
+    emit(const {{Name}}PaginationLoadingState());
+    final result = await _get{{Name}}(Get{{Name}}Params(page: event.page));
+    result.fold(
+      (failure) => emit({{Name}}FailureState(message: failure.message)),
+      ({{nameCamel}}) => emit({{Name}}PaginationLoadedState({{nameCamel}}: {{nameCamel}})),
+    );
+  }
+}

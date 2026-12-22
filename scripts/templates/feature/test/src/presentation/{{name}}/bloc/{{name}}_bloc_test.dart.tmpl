@@ -1,0 +1,57 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{module}}/src/domain/entities/{{entity}}_entity.dart';
+import 'package:{{module}}/src/domain/usecases/get_{{name}}.dart';
+import 'package:{{module}}/src/presentation/{{name}}/bloc/{{name}}_bloc.dart';
+
+class _MockGet{{Name}} extends Mock implements Get{{Name}};
+
+void main() {
+  late {{Name}}Bloc {{nameCamel}}Bloc;
+  late _MockGet{{Name}} mockGet{{Name}};
+
+  const t{{Name}} = [{{Entity}}Entity(id: '1', title: 'Title')];
+  const tServerFailure = ServerFailure(message: 'Server error');
+
+  setUpAll(() => registerFallbackValue(const Get{{Name}}Params(page: 1)));
+
+  setUp(() {
+    mockGet{{Name}} = _MockGet{{Name}}();
+    {{nameCamel}}Bloc = {{Name}}Bloc(mockGet{{Name}});
+  });
+
+  tearDown(() => {{nameCamel}}Bloc.close());
+
+  test('initial state is {{Name}}InitialState', () {
+    expect({{nameCamel}}Bloc.state, const {{Name}}InitialState());
+  });
+
+  blocTest<{{Name}}Bloc, {{Name}}State>(
+    'emits [loading, loaded] when Get{{Name}} succeeds',
+    setUp: () => when(() => mockGet{{Name}}(any())).thenAnswer((_) async => const Right(t{{Name}})),
+    build: () => {{nameCamel}}Bloc,
+    act: (bloc) => bloc.add(const Get{{Name}}Event()),
+    expect: () => const [{{Name}}LoadingState(), {{Name}}LoadedState({{nameCamel}}: t{{Name}})],
+  );
+
+  blocTest<{{Name}}Bloc, {{Name}}State>(
+    'emits [loading, failure] when Get{{Name}} fails',
+    setUp: () => when(() => mockGet{{Name}}(any())).thenAnswer((_) async => const Left(tServerFailure)),
+    build: () => {{nameCamel}}Bloc,
+    act: (bloc) => bloc.add(const Get{{Name}}Event()),
+    expect: () => const [{{Name}}LoadingState(), {{Name}}FailureState(message: 'Server error')],
+  );
+
+  blocTest<{{Name}}Bloc, {{Name}}State>(
+    'requests the given page on GetPaginated{{Name}}Event',
+    setUp: () => when(() => mockGet{{Name}}(any())).thenAnswer((_) async => const Right(t{{Name}})),
+    build: () => {{nameCamel}}Bloc,
+    act: (bloc) => bloc.add(const GetPaginated{{Name}}Event(page: 2)),
+    expect: () => const [{{Name}}PaginationLoadingState(), {{Name}}PaginationLoadedState({{nameCamel}}: t{{Name}})],
+    verify: (_) => verify(
+      () => mockGet{{Name}}(any(that: isA<Get{{Name}}Params>().having((p) => p.page, 'page', 2))),
+    ).called(1),
+  );
+}

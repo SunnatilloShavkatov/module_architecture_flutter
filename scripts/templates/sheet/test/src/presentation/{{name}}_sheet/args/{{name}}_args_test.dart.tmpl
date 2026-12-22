@@ -1,0 +1,17 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{module}}/src/presentation/{{name}}_sheet/args/{{name}}_args.dart';
+
+void main() {
+  const tArgs = {{Name}}Args(selected: {{Name}}Args.active);
+
+  test('parse reads its own toMap', () => expect({{Name}}Args.parse(tArgs.toMap()), tArgs));
+
+  test('parse falls back to query parameters', () {
+    expect({{Name}}Args.parse(null, queryParameters: const {'selected': 'active'}), tArgs);
+  });
+
+  test('parse uses the default for missing and unknown values', () {
+    expect({{Name}}Args.parse(null), const {{Name}}Args());
+    expect({{Name}}Args.parse(const {'selected': 42}), const {{Name}}Args());
+  });
+}

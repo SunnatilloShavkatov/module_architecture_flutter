@@ -398,8 +398,8 @@ class ExamplePage extends StatelessWidget {
 
 - [Architecture rules (AGENTS.md)](../../AGENTS.md)
 - [Rules index](../../docs/README.md)
-- [UI, Dimensions & theme](../../docs/rules/ui.md)
-- [Page & mixin](../../docs/rules/page-mixin.md)
+- [UI, Dimensions & theme](../../.agents/skills/ui/SKILL.md)
+- [Page & mixin](../../.agents/skills/page/SKILL.md)
 
 ## License
 

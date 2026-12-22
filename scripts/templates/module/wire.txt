@@ -1,0 +1,10 @@
+>>> packages/navigation/lib/src/name_routes.dart | before | }
+
+  /// {{module}}
+>>> packages/merge_dependencies/lib/merge_dependencies.dart | import
+import 'package:{{module}}/{{module}}.dart';
+>>> packages/merge_dependencies/lib/merge_dependencies.dart | before | SystemContainer(),
+    {{Module}}Container(),
+>>> packages/merge_dependencies/pubspec.yaml | after | # modules
+  {{module}}:
+    path: ../../modules/{{module}}

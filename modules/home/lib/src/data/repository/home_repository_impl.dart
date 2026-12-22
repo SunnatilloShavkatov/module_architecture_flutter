@@ -7,15 +7,15 @@ import 'package:home/src/domain/entities/home_category_entity.dart';
 import 'package:home/src/domain/repository/home_repository.dart';
 
 final class HomeRepositoryImpl implements HomeRepository {
-  const new(this._remoteSource, this._localSource);
+  const new(this._remoteDataSource, this._localDataSource);
 
-  final HomeLocalDataSource _localSource;
-  final HomeRemoteDataSource _remoteSource;
+  final HomeLocalDataSource _localDataSource;
+  final HomeRemoteDataSource _remoteDataSource;
 
   @override
   ResultFuture<List<HomeCategoryEntity>> getCategories() async {
     try {
-      final result = await _remoteSource.getCategories();
+      final result = await _remoteDataSource.getCategories();
       return Right(result);
     } on ServerException catch (error) {
       return Left(error.failure);
@@ -27,7 +27,7 @@ final class HomeRepositoryImpl implements HomeRepository {
   @override
   ResultFuture<List<HomeBusinessEntity>> getBusinesses() async {
     try {
-      final result = await _remoteSource.getBusinesses();
+      final result = await _remoteDataSource.getBusinesses();
       return Right(result);
     } on ServerException catch (error) {
       return Left(error.failure);
@@ -39,7 +39,7 @@ final class HomeRepositoryImpl implements HomeRepository {
   @override
   ResultFuture<List<HomeAppointmentEntity>> getMyAppointments() async {
     try {
-      final result = await _remoteSource.getMyAppointments();
+      final result = await _remoteDataSource.getMyAppointments();
       return Right(result);
     } on ServerException catch (error) {
       return Left(error.failure);

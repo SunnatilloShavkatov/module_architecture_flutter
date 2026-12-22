@@ -19,7 +19,7 @@ class _HomePageState extends State<HomePage> with HomeMixin {
   @override
   Widget build(BuildContext context) => BlocConsumer<HomeBloc, HomeState>(
     buildWhen: (prev, curr) => prev != curr,
-    listener: _stateListener,
+    listener: _handleStates,
     builder: (context, state) => Scaffold(
       key: const Key('home'),
       appBar: AppBar(title: Text(context.l10n.appName)),
@@ -28,7 +28,7 @@ class _HomePageState extends State<HomePage> with HomeMixin {
         child: switch (state) {
           HomeInitialState() || HomeLoadingState() => const Center(child: CircularProgressIndicator.adaptive()),
           HomeFailureState() => _HomeFailureView(message: state.message, onReload: _reloadHome),
-          HomeSuccessState() => _HomeContentView(
+          HomeLoadedState() => _HomeContentView(
             firstName: state.firstName,
             categories: state.categories,
             businesses: state.businesses,
@@ -81,7 +81,7 @@ final class _HomeContentView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String displayName = firstName.trim().isEmpty ? 'User' : firstName.trim();
+    final String displayName = firstName.trim().isEmpty ? context.l10n.defaultUserName : firstName.trim();
     final List<HomeCategoryEntity> visibleCategories = categories.take(8).toList();
     final List<HomeBusinessEntity> visibleBusinesses = businesses.take(5).toList();
     final List<HomeAppointmentEntity> visibleAppointments = appointments.take(3).toList();

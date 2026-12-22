@@ -39,6 +39,8 @@ abstract class NetworkProvider {
 
   void setAccessToken(String token);
 
+  void clearAccessToken();
+
   String? get locale;
 
   String? get accessToken;
@@ -72,6 +74,11 @@ final class NetworkProviderImpl extends NetworkProvider {
   @override
   void setAccessToken(String token) {
     _dio.options.headers = {..._dio.options.headers, 'Authorization': 'Bearer $token'};
+  }
+
+  @override
+  void clearAccessToken() {
+    _dio.options.headers.remove('Authorization');
   }
 
   @override

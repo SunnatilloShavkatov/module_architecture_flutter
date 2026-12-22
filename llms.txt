@@ -5,7 +5,7 @@
 > template or as the reference for how to write modules, blocs, pages, data and tests in this style.
 
 Repo: https://github.com/SunnatilloShavkatov/module_architecture_flutter
-Rules (single source of truth): AGENTS.md. Topic rules: docs/rules/*.md. Reference module: modules/notifications.
+Rules (single source of truth): AGENTS.md. Topic recipes: .agents/skills/*/SKILL.md. Reference module: modules/notifications.
 Stack: Flutter >=3.47, Dart >=3.13 (uses `const new()` / `new(this._dep)` shorthand constructors), flutter_bloc, get_it, go_router, dio, hive_ce.
 
 ## Layout
@@ -15,8 +15,8 @@ Stack: Flutter >=3.47, Dart >=3.13 (uses `const new()` / `new(this._dep)` shorth
 - `packages/core`: base classes, network, storage, l10n, contracts (ModuleContainer, Injection, ModuleInteractor, WidgetFactory)
 - `packages/components`: UI kit. `packages/navigation`: routes + contracts. `packages/platform_methods`: native interop
 - `packages/merge_dependencies`: the only place that depends on every module; lists them in `MergeDependencies._allContainer`
-- `docs/rules/`: bloc, page-mixin, module, data-api, domain, navigation, ui, l10n, service, packages, testing
-- `scripts/`: create_module.sh, arch_guard_scan.sh, verify.sh, test_module.sh
+- `.agents/skills/`: bloc, page, modal, endpoint, module, ui, l10n, test, guard, service, packages
+- `scripts/`: gen.py (templates), create_module.sh, arch_guard_scan.sh, verify.sh, test_module.sh
 
 Module internals: `lib/<name>.dart` (exports container only) and `lib/src/{<name>_container.dart, data/, domain/, presentation/, di/, router/}`,
 `test/` mirrors `lib/`.
@@ -32,14 +32,16 @@ Module internals: `lib/<name>.dart` (exports container only) and `lib/src/{<name
 - UI state lives in the page's mixin. Modals and dialogs are separate routes. All text via `context.l10n.*`.
 - A new module is registered only in `packages/merge_dependencies`.
 
-## Common tasks -> read first
+## Common tasks
 
-- New bloc: docs/rules/bloc.md, copy modules/notifications/lib/src/presentation/notifications/bloc/
-- New page + mixin: docs/rules/page-mixin.md, copy notifications_page.dart and mixin/notifications_mixin.dart
-- New endpoint (datasource, model, repo, usecase): docs/rules/data-api.md, copy modules/notifications/lib/src/data/
-- New module: `./scripts/create_module.sh <name>` then add its container to `MergeDependencies._allContainer`
-- New text: docs/rules/l10n.md (3 `.arb` files, then `context.l10n.<key>`)
-- Tests: docs/rules/testing.md, copy modules/notifications/test/notifications_test.dart
+Generate first, then fill in: `python3 scripts/gen.py <feature|form|sheet|dialog> <module> <name>`.
+
+- bloc: .agents/skills/bloc/SKILL.md
+- page, list, form: .agents/skills/page/SKILL.md
+- sheet, dialog, route, args: .agents/skills/modal/SKILL.md
+- API call (data source, model, repository, usecase): .agents/skills/endpoint/SKILL.md
+- new module: `./scripts/create_module.sh <name>`, .agents/skills/module/SKILL.md
+- text: .agents/skills/l10n/SKILL.md; tests: .agents/skills/test/SKILL.md
 
 ## Checks
 

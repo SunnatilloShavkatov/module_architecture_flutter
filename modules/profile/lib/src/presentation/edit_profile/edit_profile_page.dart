@@ -48,7 +48,7 @@ class _EditProfilePageState extends State<EditProfilePage> with EditProfileMixin
                 Dimensions.kGap24,
                 CustomLoadingButton(
                   isLoading: state is ProfileUpdatingState,
-                  onPressed: _saveProfile,
+                  onPressed: _submitPressed,
                   child: Text(context.l10n.saveButton),
                 ),
               ],
@@ -61,11 +61,7 @@ class _EditProfilePageState extends State<EditProfilePage> with EditProfileMixin
 
   @override
   void dispose() {
-    _usernameController.dispose();
-    _phoneController.dispose();
-    _firstNameController.dispose();
-    _lastNameController.dispose();
-    _specializationController.dispose();
+    _disposeMixin();
     super.dispose();
   }
 }

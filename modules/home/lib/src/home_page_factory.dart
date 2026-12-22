@@ -8,5 +8,5 @@ final class HomePageFactory implements PageFactory {
 
   @override
   Widget create(Injector di) =>
-      BlocProvider<HomeBloc>(create: (_) => di.get<HomeBloc>()..add(const HomeLoadEvent()), child: const HomePage());
+      BlocProvider<HomeBloc>(create: (_) => di.get<HomeBloc>()..add(const GetHomeEvent()), child: const HomePage());
 }

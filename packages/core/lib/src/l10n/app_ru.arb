@@ -75,5 +75,10 @@
   "filterAll": "Все",
   "filterUnread": "Непрочитанные",
   "filterRead": "Прочитанные",
-  "noItems": "Нет данных"
+  "noItems": "Нет данных",
+  "pageNotFound": "Страница не найдена",
+  "noInternetTitle": "Нет доступа к интернету",
+  "noInternetSubtitle": "Проверьте подключение к интернету",
+  "defaultUserName": "Пользователь",
+  "cardDeletedSuccess": "Карта удалена"
 }

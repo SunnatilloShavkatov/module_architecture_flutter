@@ -1,0 +1,69 @@
+>>> packages/navigation/lib/src/name_routes.dart | after | /// {{module}}
+  static const String {{nameCamel}} = '/{{name-kebab}}';
+>>> modules/{{module}}/lib/src/data/datasource/{{module}}_api_paths.dart | before | }
+  static const String {{nameCamel}} = '/api/{{name-kebab}}';
+>>> modules/{{module}}/lib/src/data/datasource/{{module}}_remote_data_source.dart | before | }
+
+  Future<void> {{nameCamel}}({required String title});
+>>> modules/{{module}}/lib/src/data/datasource/{{module}}_remote_data_source_impl.dart | before | }
+
+  @override
+  Future<void> {{nameCamel}}({required String title}) async {
+    try {
+      await _networkProvider.fetchMethod<dynamic>(
+        {{Module}}ApiPaths.{{nameCamel}},
+        methodType: RMethodTypes.post,
+        data: {'title': title},
+      );
+    } on FormatException {
+      throw ServerException.formatException(locale: _networkProvider.locale);
+    } on ServerException {
+      rethrow;
+    } on Exception {
+      rethrow;
+    } on Error catch (error, stackTrace) {
+      logMessage('ERROR {{nameCamel}}: ', error: error, stackTrace: stackTrace);
+      if (error is TypeError) {
+        throw ServerException.typeError(locale: _networkProvider.locale);
+      }
+      throw ServerException.unknownError(locale: _networkProvider.locale);
+    }
+  }
+>>> modules/{{module}}/lib/src/domain/repository/{{module}}_repository.dart | before | }
+
+  ResultFuture<Unit> {{nameCamel}}({required String title});
+>>> modules/{{module}}/lib/src/data/repository/{{module}}_repository_impl.dart | before | }
+
+  @override
+  ResultFuture<Unit> {{nameCamel}}({required String title}) async {
+    try {
+      await _remoteDataSource.{{nameCamel}}(title: title);
+      return const Right(unit);
+    } on ServerException catch (error) {
+      return Left(error.failure);
+    } on Exception catch (error) {
+      return Left(ServerFailure(message: error.toString()));
+    }
+  }
+>>> modules/{{module}}/lib/src/di/{{module}}_injection.dart | import
+import 'package:{{module}}/src/domain/usecases/{{name}}.dart';
+import 'package:{{module}}/src/presentation/{{name}}/bloc/{{name}}_bloc.dart';
+>>> modules/{{module}}/lib/src/di/{{module}}_injection.dart | after | /// usecases
+      ..registerLazySingleton(() => {{Name}}(di.get()))
+>>> modules/{{module}}/lib/src/di/{{module}}_injection.dart | after | /// blocs
+      ..registerFactory(() => {{Name}}Bloc(di.get()))
+>>> modules/{{module}}/lib/src/router/{{module}}_router.dart | import
+import 'package:{{module}}/src/presentation/{{name}}/bloc/{{name}}_bloc.dart';
+import 'package:{{module}}/src/presentation/{{name}}/{{name}}_page.dart';
+>>> modules/{{module}}/lib/src/router/{{module}}_router.dart | before | ];
+    CupertinoRoute(
+      path: Routes.{{nameCamel}},
+      name: Routes.{{nameCamel}},
+      builder: (_, _) => BlocProvider<{{Name}}Bloc>(create: (_) => di.get<{{Name}}Bloc>(), child: const {{Name}}Page()),
+    ),
+>>> modules/{{module}}/test/{{module}}_test.dart | import
+import 'src/domain/usecases/{{name}}_test.dart' as {{name}}_test;
+import 'src/presentation/{{name}}/bloc/{{name}}_bloc_test.dart' as {{name}}_bloc_test;
+>>> modules/{{module}}/test/{{module}}_test.dart | before | });
+    {{name}}_test.main();
+    {{name}}_bloc_test.main();

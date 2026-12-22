@@ -18,7 +18,7 @@ final class HomeLoadingState extends HomeState {
   List<Object?> get props => [];
 }
 
-final class HomeSuccessState extends HomeState {
+final class HomeLoadedState extends HomeState {
   const new({required this.firstName, required this.categories, required this.businesses, required this.appointments});
 
   final String firstName;

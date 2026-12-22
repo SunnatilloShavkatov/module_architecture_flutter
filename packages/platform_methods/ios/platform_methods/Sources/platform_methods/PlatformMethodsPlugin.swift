@@ -1,50 +1,11 @@
 import Flutter
-import UIKit
 
-/// Implements the Pigeon-generated `PlatformMethodsHostApi` over Native Interop (FFI).
-/// No FlutterMethodChannel is used.
-public final class PlatformMethodsPlugin: NSObject, FlutterPlugin, PlatformMethodsHostApi {
-    private let inAppReviewManager = InAppReviewManager()
+/// Only the registration: Dart calls `PlatformMethodsApi` through the Objective-C runtime, so there is no channel.
+public final class PlatformMethodsPlugin: NSObject, FlutterPlugin {
+    /// Dart looks the class up by name; this reference keeps it out of the linker's dead-code stripping.
+    private let api = PlatformMethodsApi.self
 
     public static func register(with registrar: FlutterPluginRegistrar) {
-        let instance = PlatformMethodsPlugin()
-        registrar.publish(instance)
-        PlatformMethodsHostApiSetup.register(api: instance, registrar: registrar)
-    }
-
-    public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
-        PlatformMethodsHostApiSetup.unregister(api: self, registrar: registrar)
-    }
-
-    func isEmulator() async throws -> Bool {
-        #if targetEnvironment(simulator)
-        return true
-        #else
-        return false
-        #endif
-    }
-
-    func getDeviceId() async throws -> String? {
-        do {
-            return try await DeviceIDManager().getAppSetID()
-        } catch {
-            throw PlatformMethodsError(
-                code: "UNAVAILABLE",
-                message: "Device ID not available",
-                details: nil
-            )
-        }
-    }
-
-    func isReviewAvailable() async throws -> Bool {
-        await inAppReviewManager.isReviewAvailable()
-    }
-
-    func requestReview() async throws {
-        try await inAppReviewManager.requestReview()
-    }
-
-    func openStoreListing(appStoreId: String?) async throws {
-        try await inAppReviewManager.openStoreListing(appStoreId: appStoreId)
+        registrar.publish(PlatformMethodsPlugin())
     }
 }

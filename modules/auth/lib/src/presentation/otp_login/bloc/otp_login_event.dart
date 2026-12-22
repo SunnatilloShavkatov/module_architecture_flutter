@@ -4,7 +4,7 @@ sealed class OtpLoginEvent extends Equatable {
   const new();
 }
 
-final class OtpLoginSubmitEvent extends OtpLoginEvent {
+final class SubmitOtpLoginEvent extends OtpLoginEvent {
   const new({required this.code});
 
   final String code;

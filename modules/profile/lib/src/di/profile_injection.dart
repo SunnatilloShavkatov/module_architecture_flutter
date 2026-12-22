@@ -27,7 +27,7 @@ final class ProfileInjection implements Injection {
       /// usecases
       ..registerLazySingleton(() => GetProfileUser(di.get()))
       ..registerLazySingleton(() => UpdateProfileUser(di.get()))
-      /// bloc
+      /// blocs
       ..registerFactory(() => ProfileBloc(di.get(), di.get(), di.get()));
   }
 }

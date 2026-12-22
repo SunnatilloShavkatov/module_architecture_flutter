@@ -1,0 +1,11 @@
+{
+  "format-and-guard": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "cd \"$(git rev-parse --show-toplevel)\" && bash .agents/hooks/stop.sh",
+        "timeout": 60
+      }
+    ]
+  }
+}

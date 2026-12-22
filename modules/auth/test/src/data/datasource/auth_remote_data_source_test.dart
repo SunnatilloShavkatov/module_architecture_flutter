@@ -72,6 +72,52 @@ void main() {
 
         expect(() => dataSource.login(email: 't@t.com', password: 'p'), throwsA(isA<ServerException>()));
       });
+
+      void stubError(Object error) => when(
+        () => mockNetwork.fetchMethod<Map<String, dynamic>>(
+          any(),
+          data: any(named: 'data'),
+          methodType: any(named: 'methodType'),
+        ),
+      ).thenThrow(error);
+
+      Matcher throwsServerException(String key) => throwsA(
+        isA<ServerException>().having((e) => e.message, 'message', LocalizedMessages.instance.tr(key, locale: 'en')),
+      );
+
+      test('login maps FormatException, TypeError and other errors', () async {
+        Future<void> login() => dataSource.login(email: 't@t.com', password: 'p');
+
+        stubError(const FormatException('Bad format'));
+        await expectLater(login(), throwsServerException(LocalizationKeys.formatException));
+
+        stubError(TypeError());
+        await expectLater(login(), throwsServerException(LocalizationKeys.typeError));
+
+        stubError(StateError('boom'));
+        await expectLater(login(), throwsServerException(LocalizationKeys.unknownError));
+      });
+
+      test('otpLogin maps FormatException, TypeError and other errors', () async {
+        Future<void> otpLogin() => dataSource.otpLogin(code: '123456');
+
+        stubError(const FormatException('Bad format'));
+        await expectLater(otpLogin(), throwsServerException(LocalizationKeys.formatException));
+
+        stubError(TypeError());
+        await expectLater(otpLogin(), throwsServerException(LocalizationKeys.typeError));
+
+        stubError(StateError('boom'));
+        await expectLater(otpLogin(), throwsServerException(LocalizationKeys.unknownError));
+      });
+
+      test('otpLogin rethrows ServerException and sets no token', () async {
+        const exception = ServerException(message: 'Error', statusCode: 500);
+        stubError(exception);
+
+        await expectLater(dataSource.otpLogin(code: '123456'), throwsA(same(exception)));
+        verifyNever(() => mockNetwork.setAccessToken(any()));
+      });
     });
   });
 }

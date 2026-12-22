@@ -23,7 +23,7 @@ dev_dependencies:
     sdk: flutter
   mocktail: ^1.0.5
   bloc_test:
-  analysis_lints: ^1.2.1
+  analysis_lints: ^1.2.2
 
 flutter:
   uses-material-design: true

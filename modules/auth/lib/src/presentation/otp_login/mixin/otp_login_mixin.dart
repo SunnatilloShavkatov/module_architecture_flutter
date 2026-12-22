@@ -4,15 +4,15 @@ mixin OtpLoginMixin on State<OtpLoginPage> {
   late final TextEditingController _codeController = TextEditingController();
   String? _errorMessage;
 
-  OtpLoginBloc get _bloc => context.read<OtpLoginBloc>();
+  OtpLoginBloc get bloc => context.read<OtpLoginBloc>();
 
-  Future<void> openTelegramBot() async {
+  Future<void> _openTelegramBot() async {
     final Uri url = Uri.parse(AppEnvironment.instance.config.telegramBotUrl);
     final bool opened = await launchUrl(url, mode: LaunchMode.externalApplication);
     if (opened || !mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.telegramAppNotFound)));
+    showErrorMessage(context, message: context.l10n.telegramAppNotFound);
   }
 
   void _handleStates(BuildContext context, OtpLoginState state) {
@@ -22,28 +22,28 @@ mixin OtpLoginMixin on State<OtpLoginPage> {
       if (!context.mounted) {
         return;
       }
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${context.l10n.loginSuccessMessage}: ${state.user.email}')));
+      showSuccessMessage(context, message: '${context.l10n.loginSuccessMessage}: ${state.user.email}');
       context.goNamed(Routes.mainHome);
     }
   }
 
-  void submitOtp() {
+  void _submitPressed() {
     final code = _codeController.text.trim();
     if (code.isEmpty) {
-      // setState needed here: no bloc event fires on this path, so nothing
-      // else triggers a rebuild — this is the only way _errorMessage shows up.
+      // setState: no event is sent on this path, so nothing else rebuilds the page.
       setState(() => _errorMessage = context.l10n.otpCodeRequired);
       return;
     }
-    // No setState here: the OtpLoginSubmitEvent below leads to a state
-    // emission that BlocConsumer's builder (no buildWhen filter) already
-    // rebuilds on, so it picks up _errorMessage = null on its own.
+    // No setState: entering OtpLoginLoadingState already rebuilds the page.
     _errorMessage = null;
-    _bloc.add(OtpLoginSubmitEvent(code: code));
+    bloc.add(SubmitOtpLoginEvent(code: code));
   }
 
-  void goBackToLogin() {
+  void _goBackToLogin() {
     context.pop();
+  }
+
+  void _disposeMixin() {
+    _codeController.dispose();
   }
 }

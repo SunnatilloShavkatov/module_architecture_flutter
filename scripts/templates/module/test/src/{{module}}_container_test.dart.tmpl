@@ -1,0 +1,14 @@
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{module}}/src/di/{{module}}_injection.dart';
+import 'package:{{module}}/src/router/{{module}}_router.dart';
+import 'package:{{module}}/{{module}}.dart';
+
+void main() {
+  test('{{Module}}Container exposes router and injection', () {
+    const container = {{Module}}Container();
+    expect(container.router, isA<{{Module}}Router>());
+    expect(container.injection, isA<{{Module}}Injection>());
+    expect(container, isA<ModuleContainer>());
+  });
+}

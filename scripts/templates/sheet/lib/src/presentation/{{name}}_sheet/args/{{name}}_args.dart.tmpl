@@ -1,0 +1,24 @@
+import 'package:core/core.dart';
+import 'package:navigation/navigation.dart';
+
+/// Input of `Routes.{{nameCamel}}Sheet`. Untrusted (deep link): an unknown value falls back to [all].
+final class {{Name}}Args extends Equatable {
+  const new({this.selected = all});
+
+  factory parse(Object? extra, {Map<String, String>? queryParameters}) {
+    final map = normalizeExtraMap(extra) ?? queryParameters;
+    final selected = map?['selected']?.toString() ?? all;
+    return {{Name}}Args(selected: options.contains(selected) ? selected : all);
+  }
+
+  static const String all = 'all';
+  static const String active = 'active';
+  static const List<String> options = [all, active];
+
+  final String selected;
+
+  Map<String, dynamic> toMap() => {'selected': selected};
+
+  @override
+  List<Object?> get props => [selected];
+}

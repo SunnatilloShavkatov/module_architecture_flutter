@@ -1,16 +1,13 @@
 #!/usr/bin/env bash
-set -e
+# create_module.sh <name> [--entity <singular>] — new module from scripts/templates, wired into the app.
+set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-python3 "${REPO_DIR}/scripts/create_module.py" "$@"
+. "${REPO_DIR}/scripts/_flutter_env.sh"
+ensure_flutter_on_path
 
-MODULE_NAME="${1:-}"
-if [ -n "$MODULE_NAME" ] && [ -d "${REPO_DIR}/modules/$MODULE_NAME" ]; then
-  . "${REPO_DIR}/scripts/_flutter_env.sh"
-  ensure_flutter_on_path
-  echo "📦 Paketlar o'rnatilmoqda (flutter pub get)..."
-  (cd "${REPO_DIR}/modules/$MODULE_NAME" && flutter pub get >/dev/null 2>&1)
-  # Shablon o'qilishi uchun keng yozilgan — loyihaning line-length'iga keltiramiz.
-  dart format "${REPO_DIR}/modules/$MODULE_NAME" >/dev/null 2>&1 || true
-  echo "🎉 Modul to'liq tayyor!"
-fi
+python3 "${REPO_DIR}/scripts/gen.py" module "$@"
+
+echo "Running flutter pub get..."
+(cd "${REPO_DIR}/modules/$1" && flutter pub get >/dev/null)
+echo "Module '$1' is ready."

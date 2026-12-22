@@ -75,5 +75,10 @@
   "filterAll": "Hammasi",
   "filterUnread": "O'qilmagan",
   "filterRead": "O'qilgan",
-  "noItems": "Ma'lumot yo'q"
+  "noItems": "Ma'lumot yo'q",
+  "pageNotFound": "Sahifa topilmadi",
+  "noInternetTitle": "Internet aloqasi yo'q",
+  "noInternetSubtitle": "Internet ulanishini tekshiring",
+  "defaultUserName": "Foydalanuvchi",
+  "cardDeletedSuccess": "Karta o'chirildi"
 }

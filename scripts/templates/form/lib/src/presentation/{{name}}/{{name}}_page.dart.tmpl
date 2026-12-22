@@ -1,0 +1,55 @@
+import 'package:components/components.dart';
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:navigation/navigation.dart';
+import 'package:{{module}}/src/presentation/{{name}}/bloc/{{name}}_bloc.dart';
+
+part 'mixin/{{name}}_mixin.dart';
+
+/// Pops with `true` after a successful submit.
+class {{Name}}Page extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<{{Name}}Page> createState() => _{{Name}}PageState();
+}
+
+class _{{Name}}PageState extends State<{{Name}}Page> with {{Name}}Mixin {
+  @override
+  void dispose() {
+    _disposeMixin();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocListener<{{Name}}Bloc, {{Name}}State>(
+    listener: _handleStates,
+    child: Scaffold(
+      appBar: AppBar(title: Text(context.l10n.appName)),
+      body: SafeAreaWithMinimum(
+        minimum: Dimensions.kPaddingAll16,
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            children: [
+              TextFormField(
+                controller: _titleController,
+                validator: _requiredValidator,
+                decoration: InputDecoration(labelText: context.l10n.appName),
+              ),
+              Dimensions.kGap16,
+              BlocBuilder<{{Name}}Bloc, {{Name}}State>(
+                buildWhen: (prev, curr) => curr is {{Name}}LoadingState || prev is {{Name}}LoadingState,
+                builder: (context, state) => CustomLoadingButton(
+                  isLoading: state is {{Name}}LoadingState,
+                  onPressed: _submitPressed,
+                  child: Text(context.l10n.saveButton),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

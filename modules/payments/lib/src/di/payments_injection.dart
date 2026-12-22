@@ -21,7 +21,7 @@ final class PaymentsInjection implements Injection {
       ..registerLazySingleton(() => GetPaymentMethods(di.get()))
       ..registerLazySingleton(() => AddPaymentMethod(di.get()))
       ..registerLazySingleton(() => DeletePaymentMethod(di.get()))
-      /// bloc
+      /// blocs
       ..registerFactory(() => PaymentMethodsBloc(di.get(), di.get(), di.get()));
   }
 }

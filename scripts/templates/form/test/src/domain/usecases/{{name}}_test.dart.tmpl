@@ -1,0 +1,36 @@
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{module}}/src/domain/repository/{{module}}_repository.dart';
+import 'package:{{module}}/src/domain/usecases/{{name}}.dart';
+
+class _Mock{{Module}}Repository extends Mock implements {{Module}}Repository;
+
+void main() {
+  late {{Name}} usecase;
+  late _Mock{{Module}}Repository mockRepository;
+
+  const tServerFailure = ServerFailure(message: 'Server error');
+
+  setUp(() {
+    mockRepository = _Mock{{Module}}Repository();
+    usecase = {{Name}}(mockRepository);
+  });
+
+  test('passes the params to the repository', () async {
+    when(() => mockRepository.{{nameCamel}}(title: 'Title')).thenAnswer((_) async => const Right(unit));
+
+    final result = await usecase(const {{Name}}Params(title: 'Title'));
+
+    expect(result, const Right<Failure, Unit>(unit));
+    verify(() => mockRepository.{{nameCamel}}(title: 'Title')).called(1);
+  });
+
+  test('returns the failure of the repository', () async {
+    when(() => mockRepository.{{nameCamel}}(title: 'Title')).thenAnswer((_) async => const Left(tServerFailure));
+
+    final result = await usecase(const {{Name}}Params(title: 'Title'));
+
+    expect(result, const Left<Failure, Unit>(tServerFailure));
+  });
+}

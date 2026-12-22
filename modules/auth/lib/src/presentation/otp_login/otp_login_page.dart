@@ -47,13 +47,13 @@ class _OtpLoginPageState extends State<OtpLoginPage> with OtpLoginMixin {
                   Text(context.l10n.otpEnterCodeHint, textAlign: TextAlign.center),
                   Dimensions.kGap20,
                   InkWell(
-                    onTap: openTelegramBot,
-                    borderRadius: BorderRadius.circular(12),
+                    onTap: _openTelegramBot,
+                    borderRadius: Dimensions.kBorderRadius12,
                     child: Container(
                       padding: Dimensions.kPaddingHor16Ver12,
                       decoration: BoxDecoration(
                         color: context.color.primary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: Dimensions.kBorderRadius12,
                         border: Border.all(color: context.color.primary.withValues(alpha: 0.25)),
                       ),
                       child: Row(
@@ -61,7 +61,10 @@ class _OtpLoginPageState extends State<OtpLoginPage> with OtpLoginMixin {
                         children: [
                           Icon(Icons.telegram, color: context.color.primary),
                           Dimensions.kGap8,
-                          Text(context.l10n.getCodeViaTelegram, style: TextStyle(color: context.color.primary)),
+                          Text(
+                            context.l10n.getCodeViaTelegram,
+                            style: context.textStyle.defaultW400x14.copyWith(color: context.color.primary),
+                          ),
                         ],
                       ),
                     ),
@@ -75,22 +78,28 @@ class _OtpLoginPageState extends State<OtpLoginPage> with OtpLoginMixin {
                       hintText: '123456',
                       filled: true,
                       fillColor: context.color.background,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                      border: const OutlineInputBorder(
+                        borderRadius: Dimensions.kBorderRadius12,
+                        borderSide: BorderSide.none,
+                      ),
                     ),
-                    onSubmitted: (_) => submitOtp(),
+                    onSubmitted: (_) => _submitPressed(),
                   ),
                   if (_errorMessage != null) ...[
                     Dimensions.kGap8,
-                    Text(_errorMessage!, style: TextStyle(color: context.colorScheme.error)),
+                    Text(
+                      _errorMessage!,
+                      style: context.textStyle.defaultW400x14.copyWith(color: context.colorScheme.error),
+                    ),
                   ],
                   Dimensions.kGap16,
                   CustomLoadingButton(
                     isLoading: state is OtpLoginLoadingState,
-                    onPressed: submitOtp,
+                    onPressed: _submitPressed,
                     child: Text(context.l10n.loginButton),
                   ),
                   Dimensions.kGap8,
-                  TextButton(onPressed: goBackToLogin, child: Text(context.l10n.loginViaEmail)),
+                  TextButton(onPressed: _goBackToLogin, child: Text(context.l10n.loginViaEmail)),
                 ],
               ),
             ),
@@ -102,7 +111,7 @@ class _OtpLoginPageState extends State<OtpLoginPage> with OtpLoginMixin {
 
   @override
   void dispose() {
-    _codeController.dispose();
+    _disposeMixin();
     super.dispose();
   }
 }

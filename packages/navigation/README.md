@@ -138,8 +138,8 @@ class NameRoutes {
 
 - [Architecture rules (AGENTS.md)](../../AGENTS.md)
 - [Rules index](../../docs/README.md)
-- [Navigation & routing](../../docs/rules/navigation.md)
-- [Module structure](../../docs/rules/module.md)
+- [Navigation & routing](../../.agents/skills/modal/SKILL.md)
+- [Module structure](../../.agents/skills/module/SKILL.md)
 
 ## License
 

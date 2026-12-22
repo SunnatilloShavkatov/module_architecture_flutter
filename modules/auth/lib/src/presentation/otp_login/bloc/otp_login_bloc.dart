@@ -7,12 +7,12 @@ part 'otp_login_state.dart';
 
 final class OtpLoginBloc extends Bloc<OtpLoginEvent, OtpLoginState> {
   new(this._otpLogin) : super(const OtpLoginInitialState()) {
-    on<OtpLoginSubmitEvent>(_otpLoginHandler, transformer: throttle());
+    on<SubmitOtpLoginEvent>(_submitOtpLoginHandler, transformer: throttle());
   }
 
   final OtpLogin _otpLogin;
 
-  Future<void> _otpLoginHandler(OtpLoginSubmitEvent event, Emitter<OtpLoginState> emit) async {
+  Future<void> _submitOtpLoginHandler(SubmitOtpLoginEvent event, Emitter<OtpLoginState> emit) async {
     if (state is OtpLoginLoadingState) {
       return;
     }

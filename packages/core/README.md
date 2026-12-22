@@ -166,8 +166,8 @@ final class AuthInjection implements Injection {
     );
 
     // Register repositories
-    di.registerLazySingleton<AuthRepo>(
-      () => AuthRepoImpl(di.get()),
+    di.registerLazySingleton<AuthRepository>(
+      () => AuthRepositoryImpl(di.get()),
     );
 
     // Register use cases
@@ -260,9 +260,9 @@ final class AuthInjection implements Injection {
 
 - [Architecture rules (AGENTS.md)](../../AGENTS.md)
 - [Rules index](../../docs/README.md)
-- [Domain layer](../../docs/rules/domain.md)
-- [Module, DI & container](../../docs/rules/module.md)
-- [Localization](../../docs/rules/l10n.md)
+- [Domain layer](../../.agents/skills/endpoint/SKILL.md)
+- [Module, DI & container](../../.agents/skills/module/SKILL.md)
+- [Localization](../../.agents/skills/l10n/SKILL.md)
 
 ## License
 

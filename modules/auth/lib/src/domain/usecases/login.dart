@@ -1,14 +1,15 @@
 import 'package:auth/src/domain/entities/user_entity.dart';
-import 'package:auth/src/domain/repos/auth_repo.dart';
+import 'package:auth/src/domain/repository/auth_repository.dart';
 import 'package:core/core.dart';
 
 class Login extends UsecaseWithParams<UserEntity, LoginParams> {
-  const new(this._repo);
+  const new(this._repository);
 
-  final AuthRepo _repo;
+  final AuthRepository _repository;
 
   @override
-  ResultFuture<UserEntity> call(LoginParams params) => _repo.login(email: params.email, password: params.password);
+  ResultFuture<UserEntity> call(LoginParams params) =>
+      _repository.login(email: params.email, password: params.password);
 }
 
 final class LoginParams {

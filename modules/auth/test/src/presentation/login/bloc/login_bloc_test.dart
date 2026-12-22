@@ -36,7 +36,7 @@ void main() {
       when(() => mockLogin(any())).thenAnswer((_) async => const Right(tUser));
       return loginBloc;
     },
-    act: (bloc) => bloc.add(const LoginSubmitEvent(email: 'test@test.com', password: 'password')),
+    act: (bloc) => bloc.add(const SubmitLoginEvent(email: 'test@test.com', password: 'password')),
     expect: () => [const LoginLoadingState(), const LoginSuccessState(user: tUser)],
     verify: (_) => verify(() => mockLogin(any())).called(1),
   );
@@ -48,7 +48,7 @@ void main() {
       when(() => mockLogin(any())).thenAnswer((_) async => const Left(tServerFailure));
       return loginBloc;
     },
-    act: (bloc) => bloc.add(const LoginSubmitEvent(email: 'test@test.com', password: 'wrong')),
+    act: (bloc) => bloc.add(const SubmitLoginEvent(email: 'test@test.com', password: 'wrong')),
     expect: () => [const LoginLoadingState(), const LoginFailureState(message: 'Invalid credentials')],
     verify: (_) => verify(() => mockLogin(any())).called(1),
   );
@@ -60,7 +60,7 @@ void main() {
       when(() => mockLogin(any())).thenAnswer((_) async => const Left(tNoInternetFailure));
       return loginBloc;
     },
-    act: (bloc) => bloc.add(const LoginSubmitEvent(email: 'test@test.com', password: 'password')),
+    act: (bloc) => bloc.add(const SubmitLoginEvent(email: 'test@test.com', password: 'password')),
     expect: () => [const LoginLoadingState(), const LoginFailureState(message: 'No internet connection')],
   );
 
@@ -76,8 +76,8 @@ void main() {
     },
     act: (bloc) {
       bloc
-        ..add(const LoginSubmitEvent(email: 'a@b.com', password: 'p'))
-        ..add(const LoginSubmitEvent(email: 'a@b.com', password: 'p'));
+        ..add(const SubmitLoginEvent(email: 'a@b.com', password: 'p'))
+        ..add(const SubmitLoginEvent(email: 'a@b.com', password: 'p'));
     },
     wait: const Duration(milliseconds: 300),
     expect: () => [const LoginLoadingState(), const LoginSuccessState(user: tUser)],
@@ -92,7 +92,7 @@ void main() {
       return loginBloc;
     },
     seed: () => const LoginFailureState(message: 'Previous error'),
-    act: (bloc) => bloc.add(const LoginSubmitEvent(email: 'test@test.com', password: 'password')),
+    act: (bloc) => bloc.add(const SubmitLoginEvent(email: 'test@test.com', password: 'password')),
     expect: () => [const LoginLoadingState(), const LoginSuccessState(user: tUser)],
   );
 
@@ -111,7 +111,7 @@ void main() {
       when(() => mockLogin(any())).thenAnswer((_) async => const Right(richUser));
       return loginBloc;
     },
-    act: (bloc) => bloc.add(const LoginSubmitEvent(email: 'admin@company.com', password: 'secret')),
+    act: (bloc) => bloc.add(const SubmitLoginEvent(email: 'admin@company.com', password: 'secret')),
     expect: () => [
       const LoginLoadingState(),
       const LoginSuccessState(

@@ -14,8 +14,8 @@ part 'home_state.dart';
 final class HomeBloc extends Bloc<HomeEvent, HomeState> {
   new(this._getHomeCategories, this._getHomeBusinesses, this._getHomeAppointments, this._localDataSource)
     : super(const HomeInitialState()) {
-    on<HomeLoadEvent>(_homeLoadHandler, transformer: droppable());
-    on<HomeRefreshEvent>(_homeRefreshHandler, transformer: droppable());
+    on<GetHomeEvent>(_getHomeHandler, transformer: droppable());
+    on<RefreshHomeEvent>(_refreshHomeHandler, transformer: droppable());
   }
 
   final GetHomeCategories _getHomeCategories;
@@ -23,7 +23,7 @@ final class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final GetHomeAppointments _getHomeAppointments;
   final HomeLocalDataSource _localDataSource;
 
-  Future<void> _homeLoadHandler(HomeLoadEvent event, Emitter<HomeState> emit) async {
+  Future<void> _getHomeHandler(GetHomeEvent event, Emitter<HomeState> emit) async {
     if (state is HomeLoadingState) {
       return;
     }
@@ -42,8 +42,9 @@ final class HomeBloc extends Bloc<HomeEvent, HomeState> {
     businessesResult.fold((left) => failure ??= left, (right) => businesses = right);
     appointmentsResult.fold((left) => failure ??= left, (right) => appointments = right);
 
-    if (failure != null) {
-      emit(HomeFailureState(message: failure?.message ?? 'Home data load failed'));
+    final error = failure;
+    if (error != null) {
+      emit(HomeFailureState(message: error.message));
       return;
     }
 
@@ -54,7 +55,7 @@ final class HomeBloc extends Bloc<HomeEvent, HomeState> {
         .toList();
 
     emit(
-      HomeSuccessState(
+      HomeLoadedState(
         firstName: _localDataSource.firstName,
         categories: categories,
         businesses: businesses,
@@ -63,6 +64,6 @@ final class HomeBloc extends Bloc<HomeEvent, HomeState> {
     );
   }
 
-  Future<void> _homeRefreshHandler(HomeRefreshEvent event, Emitter<HomeState> emit) =>
-      _homeLoadHandler(const HomeLoadEvent(), emit);
+  Future<void> _refreshHomeHandler(RefreshHomeEvent event, Emitter<HomeState> emit) =>
+      _getHomeHandler(const GetHomeEvent(), emit);
 }

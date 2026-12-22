@@ -40,7 +40,7 @@ void main() {
     username: 'johnny',
     specialization: 'Senior Barber',
   );
-  const tUpdateEvent = UpdateProfilePressedEvent(
+  const tUpdateEvent = UpdateProfileEvent(
     username: 'johnny',
     firstName: 'Johnny',
     lastName: 'Doe',
@@ -70,13 +70,13 @@ void main() {
 
   // ─── Load success ─────────────────────────────────────────────────────────────
   blocTest<ProfileBloc, ProfileState>(
-    'emits [ProfileLoadingState, ProfileSuccessState] on successful load',
+    'emits [ProfileLoadingState, ProfileLoadedState] on successful load',
     build: () {
       when(() => mockGetProfileUser()).thenAnswer((_) async => const Right(tUser));
       return profileBloc;
     },
-    act: (bloc) => bloc.add(const ProfileInitialEvent()),
-    expect: () => [const ProfileLoadingState(), ProfileSuccessState(user: tUser, version: tPackageInfo)],
+    act: (bloc) => bloc.add(const GetProfileEvent()),
+    expect: () => [const ProfileLoadingState(), ProfileLoadedState(user: tUser, version: tPackageInfo)],
     verify: (_) => verify(() => mockGetProfileUser()).called(1),
   );
 
@@ -87,7 +87,7 @@ void main() {
       when(() => mockGetProfileUser()).thenAnswer((_) async => const Left(tServerFailure));
       return profileBloc;
     },
-    act: (bloc) => bloc.add(const ProfileInitialEvent()),
+    act: (bloc) => bloc.add(const GetProfileEvent()),
     expect: () => [const ProfileLoadingState(), const ProfileFailureState(message: 'Profile load failed')],
     verify: (_) => verify(() => mockGetProfileUser()).called(1),
   );
@@ -99,7 +99,7 @@ void main() {
       when(() => mockGetProfileUser()).thenAnswer((_) async => const Left(tNoInternetFailure));
       return profileBloc;
     },
-    act: (bloc) => bloc.add(const ProfileInitialEvent()),
+    act: (bloc) => bloc.add(const GetProfileEvent()),
     expect: () => [const ProfileLoadingState(), const ProfileFailureState(message: 'No internet')],
   );
 
@@ -140,7 +140,7 @@ void main() {
 
   // ─── Load ignored while loading ───────────────────────────────────────────────
   blocTest<ProfileBloc, ProfileState>(
-    'ignores ProfileInitialEvent while already loading',
+    'ignores GetProfileEvent while already loading',
     build: () {
       when(() => mockGetProfileUser()).thenAnswer((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -150,17 +150,17 @@ void main() {
     },
     act: (bloc) {
       bloc
-        ..add(const ProfileInitialEvent())
-        ..add(const ProfileInitialEvent());
+        ..add(const GetProfileEvent())
+        ..add(const GetProfileEvent());
     },
     wait: const Duration(milliseconds: 300),
-    expect: () => [const ProfileLoadingState(), ProfileSuccessState(user: tUser, version: tPackageInfo)],
+    expect: () => [const ProfileLoadingState(), ProfileLoadedState(user: tUser, version: tPackageInfo)],
     verify: (_) => verify(() => mockGetProfileUser()).called(1),
   );
 
   // ─── Update ignored while updating ───────────────────────────────────────────
   blocTest<ProfileBloc, ProfileState>(
-    'ignores UpdateProfilePressedEvent while already updating',
+    'ignores UpdateProfileEvent while already updating',
     build: () {
       when(() => mockUpdateProfileUser(any())).thenAnswer((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -180,24 +180,24 @@ void main() {
 
   // ─── Load ignored while updating ─────────────────────────────────────────────
   blocTest<ProfileBloc, ProfileState>(
-    'ignores ProfileInitialEvent while already updating',
+    'ignores GetProfileEvent while already updating',
     build: () => profileBloc,
     seed: () => const ProfileUpdatingState(),
-    act: (bloc) => bloc.add(const ProfileInitialEvent()),
+    act: (bloc) => bloc.add(const GetProfileEvent()),
     expect: () => <ProfileState>[],
     verify: (_) => verifyNever(() => mockGetProfileUser()),
   );
 
-  // ─── ProfileSuccessState carries correct data ─────────────────────────────────
+  // ─── ProfileLoadedState carries correct data ─────────────────────────────────
   blocTest<ProfileBloc, ProfileState>(
-    'ProfileSuccessState contains correct user and version info',
+    'ProfileLoadedState contains correct user and version info',
     build: () {
       when(() => mockGetProfileUser()).thenAnswer((_) async => const Right(tUser));
       return profileBloc;
     },
-    act: (bloc) => bloc.add(const ProfileInitialEvent()),
+    act: (bloc) => bloc.add(const GetProfileEvent()),
     verify: (bloc) {
-      final state = bloc.state as ProfileSuccessState;
+      final state = bloc.state as ProfileLoadedState;
       expect(state.user.id, 1);
       expect(state.user.email, 'user@test.com');
       expect(state.version.version, '1.0.0');
@@ -227,7 +227,7 @@ void main() {
       when(() => mockGetProfileUser()).thenAnswer((_) async => const Right(tUser));
       return profileBloc;
     },
-    act: (bloc) => bloc.add(const ProfileInitialEvent()),
+    act: (bloc) => bloc.add(const GetProfileEvent()),
     verify: (_) => verify(() => mockInjector.getAsync<PackageInfo>()).called(1),
   );
 

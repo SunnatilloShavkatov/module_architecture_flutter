@@ -7,12 +7,12 @@ part 'login_state.dart';
 
 final class LoginBloc extends Bloc<LoginEvent, LoginState> {
   new(this._login) : super(const LoginInitialState()) {
-    on<LoginSubmitEvent>(_loginHandler, transformer: throttle());
+    on<SubmitLoginEvent>(_submitLoginHandler, transformer: throttle());
   }
 
   final Login _login;
 
-  Future<void> _loginHandler(LoginSubmitEvent event, Emitter<LoginState> emit) async {
+  Future<void> _submitLoginHandler(SubmitLoginEvent event, Emitter<LoginState> emit) async {
     if (state is LoginLoadingState) {
       return;
     }

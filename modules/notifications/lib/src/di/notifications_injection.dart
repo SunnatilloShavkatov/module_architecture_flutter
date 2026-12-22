@@ -1,7 +1,6 @@
 import 'dart:async' show FutureOr;
 
 import 'package:core/core.dart';
-import 'package:notifications/src/data/datasource/notifications_local_data_source.dart';
 import 'package:notifications/src/data/datasource/notifications_remote_data_source.dart';
 import 'package:notifications/src/data/repository/notifications_repository_impl.dart';
 import 'package:notifications/src/domain/interactor/get_unread_notifications_count_interactor.dart';
@@ -20,10 +19,9 @@ final class NotificationsInjection implements Injection {
   FutureOr<void> registerDependencies({required Injector di}) {
     di
       /// data sources
-      ..registerLazySingleton<NotificationsLocalDataSource>(NotificationsLocalDataSourceImpl.new)
       ..registerLazySingleton<NotificationsRemoteDataSource>(() => NotificationsRemoteDataSourceImpl(di.get()))
       /// repositories
-      ..registerLazySingleton<NotificationsRepository>(() => NotificationsRepositoryImpl(di.get(), di.get()))
+      ..registerLazySingleton<NotificationsRepository>(() => NotificationsRepositoryImpl(di.get()))
       /// usecases
       ..registerLazySingleton(() => GetNotifications(di.get()))
       ..registerLazySingleton(() => MarkNotificationAsRead(di.get()))

@@ -1,0 +1,16 @@
+>>> packages/navigation/lib/src/name_routes.dart | after | /// {{module}}
+  static const String {{nameCamel}}Sheet = '/{{name-kebab}}-sheet';
+>>> modules/{{module}}/lib/src/router/{{module}}_router.dart | import
+import 'package:{{module}}/src/presentation/{{name}}_sheet/args/{{name}}_args.dart';
+import 'package:{{module}}/src/presentation/{{name}}_sheet/{{name}}_sheet.dart';
+>>> modules/{{module}}/lib/src/router/{{module}}_router.dart | before | ];
+    MaterialSheetRoute(
+      path: Routes.{{nameCamel}}Sheet,
+      name: Routes.{{nameCamel}}Sheet,
+      builder: (_, state) =>
+          {{Name}}Sheet(args: {{Name}}Args.parse(state.extra, queryParameters: state.uri.queryParameters)),
+    ),
+>>> modules/{{module}}/test/{{module}}_test.dart | import
+import 'src/presentation/{{name}}_sheet/args/{{name}}_args_test.dart' as {{name}}_args_test;
+>>> modules/{{module}}/test/{{module}}_test.dart | before | });
+    {{name}}_args_test.main();

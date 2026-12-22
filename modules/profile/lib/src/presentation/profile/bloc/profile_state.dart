@@ -27,7 +27,7 @@ sealed class SuccessState extends ProfileState {
   const new();
 }
 
-final class ProfileSuccessState extends SuccessState {
+final class ProfileLoadedState extends SuccessState {
   const new({required this.user, required this.version});
 
   final ProfileUserEntity user;

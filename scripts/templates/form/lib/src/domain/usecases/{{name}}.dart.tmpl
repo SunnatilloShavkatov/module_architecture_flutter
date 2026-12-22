@@ -1,0 +1,17 @@
+import 'package:core/core.dart';
+import 'package:{{module}}/src/domain/repository/{{module}}_repository.dart';
+
+class {{Name}} extends UsecaseWithParams<Unit, {{Name}}Params> {
+  const new(this._repo);
+
+  final {{Module}}Repository _repo;
+
+  @override
+  ResultFuture<Unit> call({{Name}}Params params) => _repo.{{nameCamel}}(title: params.title);
+}
+
+final class {{Name}}Params {
+  const new({required this.title});
+
+  final String title;
+}

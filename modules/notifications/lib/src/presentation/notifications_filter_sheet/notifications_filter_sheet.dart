@@ -10,25 +10,23 @@ class NotificationsFilterSheet extends StatelessWidget {
   final NotificationsFilterArgs args;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: Dimensions.kPaddingAll16,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Text(context.l10n.notificationsTitle, style: context.textStyle.defaultW600x20),
-          Dimensions.kGap8,
-          for (final filter in NotificationsFilterArgs.availableFilters)
-            ListTile(
-              title: Text(_label(context, filter), style: context.textStyle.defaultW400x16),
-              trailing: args.selectedFilter == filter ? Icon(Icons.check, color: context.color.primary) : null,
-              // The sheet returns its result through pop — no callback is passed through `extra`.
-              onTap: () => context.pop(filter),
-            ),
-        ],
-      ),
+  Widget build(BuildContext context) => SafeAreaWithMinimum(
+    minimum: Dimensions.kPaddingAll16,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Text(context.l10n.notificationsTitle, style: context.textStyle.defaultW600x20),
+        Dimensions.kGap8,
+        for (final filter in NotificationsFilterArgs.availableFilters)
+          ListTile(
+            title: Text(_label(context, filter), style: context.textStyle.defaultW400x16),
+            trailing: args.selectedFilter == filter ? Icon(Icons.check, color: context.color.primary) : null,
+            // The sheet returns its result through pop — no callback is passed through `extra`.
+            onTap: () => context.pop(filter),
+          ),
+      ],
     ),
   );
 

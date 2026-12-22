@@ -23,17 +23,17 @@ dependencies:
   rxdart: ^0.28.0
   flutter_bloc: ^9.1.2
   # hive
-  hive_ce: ^2.25.0
+  hive_ce: ^2.26.1
   flutter_secure_storage: ^11.2.0
   # path
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   # rest api
   dio: ^5.11.1
   # url launchers
   url_launcher: ^6.3.3
   # otp autofill
   smart_auth: ^4.0.1
-  flutter_pinput: ^2.0.4
+  flutter_pinput: ^2.1.1
   # connectivity plus
   connectivity_plus: ^7.3.2
   # package info
@@ -49,7 +49,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  analysis_lints: ^1.2.1
+  analysis_lints: ^1.2.2
   mocktail: ^1.0.5
 
 flutter:

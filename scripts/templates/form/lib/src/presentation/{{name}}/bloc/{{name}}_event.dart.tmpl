@@ -1,0 +1,14 @@
+part of '{{name}}_bloc.dart';
+
+sealed class {{Name}}Event extends Equatable {
+  const new();
+}
+
+final class Submit{{Name}}Event extends {{Name}}Event {
+  const new({required this.title});
+
+  final String title;
+
+  @override
+  List<Object?> get props => [title];
+}

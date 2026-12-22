@@ -9,7 +9,7 @@ mixin LoginMixin on State<LoginPage> {
   bool _rememberMe = false;
   String? _errorMessage;
 
-  LoginBloc get _bloc => context.read<LoginBloc>();
+  LoginBloc get bloc => context.read<LoginBloc>();
 
   String? _emailValidator(String? value) {
     if ((value ?? '').trim().isEmpty) {
@@ -35,39 +35,33 @@ mixin LoginMixin on State<LoginPage> {
 
   void _handleStates(BuildContext context, LoginState state) {
     if (state is LoginFailureState) {
-      // No setState: BlocConsumer's builder has no buildWhen filter, so the
-      // LoginFailureState emission that triggers this listener already reruns
-      // build() and reads _errorMessage fresh — an extra setState here is a
-      // redundant second rebuild, not a fix for a missing one.
+      // No setState: leaving LoginLoadingState already rebuilds the page.
       _errorMessage = state.message;
       return;
     } else if (state is LoginSuccessState) {
       if (!context.mounted) {
         return;
       }
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${context.l10n.loginSuccessMessage}: ${state.user.email}')));
+      showSuccessMessage(context, message: '${context.l10n.loginSuccessMessage}: ${state.user.email}');
       context.goNamed(Routes.mainHome);
     }
   }
 
-  void _loginPressed() {
+  void _submitPressed() {
     final currentForm = _formKey.currentState;
     if (currentForm == null || !currentForm.validate()) {
       return;
     }
     _errorMessage = null;
-    _bloc.add(LoginSubmitEvent(email: _emailController.text.trim(), password: _passwordController.text.trim()));
+    bloc.add(SubmitLoginEvent(email: _emailController.text.trim(), password: _passwordController.text.trim()));
   }
 
   void _openOtpPage() {
     context.pushNamed(Routes.otpLogin).ignore();
   }
 
-  @override
-  void dispose() {
+  void _disposeMixin() {
     _emailController.dispose();
     _passwordController.dispose();
-    super.dispose();
   }
 }

@@ -239,4 +239,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noItems => 'No items';
+
+  @override
+  String get pageNotFound => 'Page not found';
+
+  @override
+  String get noInternetTitle => 'No internet connection';
+
+  @override
+  String get noInternetSubtitle => 'Check your internet connection';
+
+  @override
+  String get defaultUserName => 'User';
+
+  @override
+  String get cardDeletedSuccess => 'Card deleted successfully';
 }

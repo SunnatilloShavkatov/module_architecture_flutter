@@ -4,31 +4,24 @@ import XCTest
 
 @testable import platform_methods
 
-// Unit tests of the Swift host API implementation (Native Interop, no channels).
-// See https://developer.apple.com/documentation/xctest for more information about XCTest.
-
 class RunnerTests: XCTestCase {
 
-  func testIsEmulatorMatchesBuildEnvironment() async throws {
-    let plugin = PlatformMethodsPlugin()
-
-    let isEmulator = try await plugin.isEmulator()
-
+  func testIsEmulatorMatchesBuildEnvironment() {
     #if targetEnvironment(simulator)
-    XCTAssertTrue(isEmulator)
+    XCTAssertTrue(PlatformMethodsApi.isEmulator())
     #else
-    XCTAssertFalse(isEmulator)
+    XCTAssertFalse(PlatformMethodsApi.isEmulator())
     #endif
   }
 
-  func testOpenStoreListingWithoutAppStoreIdThrows() async {
-    let plugin = PlatformMethodsPlugin()
-
-    do {
-      try await plugin.openStoreListing(appStoreId: nil)
-      XCTFail("Expected PlatformMethodsError")
-    } catch {
-      XCTAssertTrue(error is PlatformMethodsError)
+  func testOpenStoreListingRejectsMissingOrNonNumericId() {
+    for id in [nil, "", "1/../2"] as [String?] {
+      let answered = expectation(description: "answered")
+      PlatformMethodsApi.openStoreListing(id) { _, code, _, _ in
+        XCTAssertEqual(code, "APP_STORE_ID_MISSING")
+        answered.fulfill()
+      }
+      wait(for: [answered], timeout: 5)
     }
   }
 }

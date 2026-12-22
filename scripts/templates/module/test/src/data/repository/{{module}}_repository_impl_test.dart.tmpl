@@ -1,0 +1,37 @@
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{module}}/src/data/datasource/{{module}}_remote_data_source.dart';
+import 'package:{{module}}/src/data/models/{{entity}}_model.dart';
+import 'package:{{module}}/src/data/repository/{{module}}_repository_impl.dart';
+import 'package:{{module}}/src/domain/entities/{{entity}}_entity.dart';
+
+class _MockRemoteDataSource extends Mock implements {{Module}}RemoteDataSource;
+
+void main() {
+  late {{Module}}RepositoryImpl repository;
+  late _MockRemoteDataSource mockRemoteDataSource;
+
+  const t{{Name}} = [{{Entity}}Model(id: '1', title: 'Title')];
+
+  setUp(() {
+    mockRemoteDataSource = _MockRemoteDataSource();
+    repository = {{Module}}RepositoryImpl(mockRemoteDataSource);
+  });
+
+  test('get{{Name}} returns Right on success', () async {
+    when(() => mockRemoteDataSource.get{{Name}}(page: 1)).thenAnswer((_) async => t{{Name}});
+
+    final result = await repository.get{{Name}}(page: 1);
+
+    expect(result, const Right<Failure, List<{{Entity}}Entity>>(t{{Name}}));
+  });
+
+  test('get{{Name}} returns Left when the data source throws', () async {
+    when(() => mockRemoteDataSource.get{{Name}}(page: 1)).thenThrow(Exception('boom'));
+
+    final result = await repository.get{{Name}}(page: 1);
+
+    expect(result.isLeft, isTrue);
+  });
+}

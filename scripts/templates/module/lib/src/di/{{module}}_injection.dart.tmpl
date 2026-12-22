@@ -1,0 +1,22 @@
+import 'dart:async' show FutureOr;
+
+import 'package:core/core.dart';
+import 'package:{{module}}/src/data/datasource/{{module}}_remote_data_source.dart';
+import 'package:{{module}}/src/data/repository/{{module}}_repository_impl.dart';
+import 'package:{{module}}/src/domain/repository/{{module}}_repository.dart';
+
+final class {{Module}}Injection implements Injection {
+  const new();
+
+  @override
+  FutureOr<void> registerDependencies({required Injector di}) {
+    di
+      /// data sources
+      ..registerLazySingleton<{{Module}}RemoteDataSource>(() => {{Module}}RemoteDataSourceImpl(di.get()))
+      /// repositories
+      ..registerLazySingleton<{{Module}}Repository>(() => {{Module}}RepositoryImpl(di.get()))
+      /// usecases
+      /// blocs
+      ;
+  }
+}

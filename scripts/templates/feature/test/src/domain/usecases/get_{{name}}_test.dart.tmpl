@@ -1,0 +1,38 @@
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{module}}/src/domain/entities/{{entity}}_entity.dart';
+import 'package:{{module}}/src/domain/repository/{{module}}_repository.dart';
+import 'package:{{module}}/src/domain/usecases/get_{{name}}.dart';
+
+class _Mock{{Module}}Repository extends Mock implements {{Module}}Repository;
+
+void main() {
+  late Get{{Name}} usecase;
+  late _Mock{{Module}}Repository mockRepository;
+
+  const t{{Name}} = [{{Entity}}Entity(id: '1', title: 'Title')];
+  const tServerFailure = ServerFailure(message: 'Server error');
+
+  setUp(() {
+    mockRepository = _Mock{{Module}}Repository();
+    usecase = Get{{Name}}(mockRepository);
+  });
+
+  test('returns {{nameCamel}} of the requested page', () async {
+    when(() => mockRepository.get{{Name}}(page: 2)).thenAnswer((_) async => const Right(t{{Name}}));
+
+    final result = await usecase(const Get{{Name}}Params(page: 2));
+
+    expect(result, const Right<Failure, List<{{Entity}}Entity>>(t{{Name}}));
+    verify(() => mockRepository.get{{Name}}(page: 2)).called(1);
+  });
+
+  test('returns the failure of the repository', () async {
+    when(() => mockRepository.get{{Name}}(page: 1)).thenAnswer((_) async => const Left(tServerFailure));
+
+    final result = await usecase(const Get{{Name}}Params(page: 1));
+
+    expect(result, const Left<Failure, List<{{Entity}}Entity>>(tServerFailure));
+  });
+}

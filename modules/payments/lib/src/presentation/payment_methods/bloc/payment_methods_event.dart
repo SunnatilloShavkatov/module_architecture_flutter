@@ -4,14 +4,14 @@ sealed class PaymentMethodsEvent extends Equatable {
   const new();
 }
 
-final class PaymentMethodsLoadEvent extends PaymentMethodsEvent {
+final class GetPaymentMethodsEvent extends PaymentMethodsEvent {
   const new();
 
   @override
   List<Object?> get props => [];
 }
 
-final class PaymentMethodAddEvent extends PaymentMethodsEvent {
+final class AddPaymentMethodEvent extends PaymentMethodsEvent {
   const new({
     required this.cardNumber,
     required this.cardLast4,
@@ -30,7 +30,7 @@ final class PaymentMethodAddEvent extends PaymentMethodsEvent {
   List<Object?> get props => [cardNumber, cardLast4, cardBrand, expiryDate, isDefault];
 }
 
-final class PaymentMethodDeleteEvent extends PaymentMethodsEvent {
+final class DeletePaymentMethodEvent extends PaymentMethodsEvent {
   const new({required this.id});
 
   final int id;

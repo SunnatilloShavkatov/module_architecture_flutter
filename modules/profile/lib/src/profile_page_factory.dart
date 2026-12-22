@@ -9,7 +9,7 @@ final class ProfilePageFactory implements PageFactory {
   @override
   Widget create(Injector di) => BlocProvider(
     lazy: false,
-    create: (_) => di.get<ProfileBloc>()..add(const ProfileInitialEvent()),
+    create: (_) => di.get<ProfileBloc>()..add(const GetProfileEvent()),
     child: const ProfilePage(),
   );
 }

@@ -10,8 +10,9 @@ class NotFoundPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: const Center(child: Text('404')),
-    bottomNavigationBar: SafeArea(
+    body: Center(child: Text(context.l10n.pageNotFound)),
+    bottomNavigationBar: SafeAreaWithMinimum(
+      minimum: Dimensions.kPaddingAll16,
       child: CustomLoadingButton(
         onPressed: () {
           context.pop();

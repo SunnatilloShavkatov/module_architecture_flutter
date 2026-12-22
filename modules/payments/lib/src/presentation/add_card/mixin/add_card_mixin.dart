@@ -5,15 +5,17 @@ mixin AddCardMixin on State<AddCardPage> {
   late final TextEditingController _numberController = TextEditingController();
   late final TextEditingController _expiryController = TextEditingController();
 
+  PaymentMethodsBloc get bloc => context.read<PaymentMethodsBloc>();
+
   void _handleStates(BuildContext context, PaymentMethodsState state) {
     if (state is PaymentMethodsFailureState) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
-    } else if (state is PaymentMethodsSuccessState || state is PaymentMethodsActionSuccessState) {
+      showErrorMessage(context, message: state.message);
+    } else if (state is PaymentMethodsLoadedState || state is AddPaymentMethodSuccessState) {
       context.pop(true);
     }
   }
 
-  void _submit() {
+  void _submitPressed() {
     if (_formKey.currentState?.validate() != true) {
       return;
     }
@@ -24,8 +26,8 @@ mixin AddCardMixin on State<AddCardPage> {
         ? 'Mastercard'
         : 'Unknown';
     final String cardLast4 = number.length >= 4 ? number.substring(number.length - 4) : number;
-    context.read<PaymentMethodsBloc>().add(
-      PaymentMethodAddEvent(
+    bloc.add(
+      AddPaymentMethodEvent(
         cardNumber: number,
         cardLast4: cardLast4,
         cardBrand: cardBrand,
@@ -35,10 +37,8 @@ mixin AddCardMixin on State<AddCardPage> {
     );
   }
 
-  @override
-  void dispose() {
+  void _disposeMixin() {
     _numberController.dispose();
     _expiryController.dispose();
-    super.dispose();
   }
 }

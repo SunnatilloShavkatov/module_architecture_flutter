@@ -239,4 +239,19 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get noItems => 'Ma\'lumot yo\'q';
+
+  @override
+  String get pageNotFound => 'Sahifa topilmadi';
+
+  @override
+  String get noInternetTitle => 'Internet aloqasi yo\'q';
+
+  @override
+  String get noInternetSubtitle => 'Internet ulanishini tekshiring';
+
+  @override
+  String get defaultUserName => 'Foydalanuvchi';
+
+  @override
+  String get cardDeletedSuccess => 'Karta o\'chirildi';
 }

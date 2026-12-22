@@ -1,0 +1,73 @@
+import 'package:components/components.dart';
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:{{module}}/src/domain/entities/{{entity}}_entity.dart';
+import 'package:{{module}}/src/presentation/{{name}}/bloc/{{name}}_bloc.dart';
+
+part 'mixin/{{name}}_mixin.dart';
+
+class {{Name}}Page extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<{{Name}}Page> createState() => _{{Name}}PageState();
+}
+
+class _{{Name}}PageState extends State<{{Name}}Page> with {{Name}}Mixin {
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_scrollListener);
+    bloc.add(const Get{{Name}}Event());
+  }
+
+  @override
+  void dispose() {
+    _disposeMixin();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocListener<{{Name}}Bloc, {{Name}}State>(
+    listener: _handleStates,
+    child: Scaffold(
+      appBar: AppBar(title: Text(context.l10n.appName)),
+      body: SafeAreaWithMinimum(
+        minimum: Dimensions.kPaddingAll16,
+        child: BlocBuilder<{{Name}}Bloc, {{Name}}State>(
+          buildWhen: (_, curr) => curr is {{Name}}ListState,
+          builder: (context, state) {
+            if (state is {{Name}}LoadingState) {
+              return const Center(child: CustomCircularProgressIndicator());
+            }
+
+            if (_{{nameCamel}}.isEmpty) {
+              return Center(
+                child: Text(
+                  context.l10n.noItems,
+                  style: context.textStyle.defaultW400x16.copyWith(color: context.color.textSecondary),
+                ),
+              );
+            }
+
+            return ListView.separated(
+              controller: _scrollController,
+              itemCount: _{{nameCamel}}.length + (state is {{Name}}PaginationLoadingState ? 1 : 0),
+              separatorBuilder: (_, _) => Dimensions.kGap12,
+              itemBuilder: (context, index) {
+                if (index == _{{nameCamel}}.length) {
+                  return const Padding(
+                    padding: Dimensions.kPaddingVertical16,
+                    child: Center(child: CustomCircularProgressIndicator()),
+                  );
+                }
+
+                return Text(_{{nameCamel}}[index].title, style: context.textStyle.defaultW400x16);
+              },
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}

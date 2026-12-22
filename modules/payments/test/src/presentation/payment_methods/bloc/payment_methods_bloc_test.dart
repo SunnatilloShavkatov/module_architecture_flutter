@@ -29,7 +29,7 @@ void main() {
     isDefault: false,
   );
   final tCards = [tCard1, tCard2];
-  const tAddEvent = PaymentMethodAddEvent(
+  const tAddEvent = AddPaymentMethodEvent(
     cardNumber: '4242424242424242',
     cardLast4: '4242',
     cardBrand: 'Visa',
@@ -59,25 +59,25 @@ void main() {
 
   // ─── Load success ─────────────────────────────────────────────────────────────
   blocTest<PaymentMethodsBloc, PaymentMethodsState>(
-    'emits [PaymentMethodsLoadingState, PaymentMethodsSuccessState] on load success',
+    'emits [PaymentMethodsLoadingState, PaymentMethodsLoadedState] on load success',
     build: () {
       when(() => mockGetPaymentMethods()).thenAnswer((_) async => Right(tCards));
       return paymentMethodsBloc;
     },
-    act: (bloc) => bloc.add(const PaymentMethodsLoadEvent()),
-    expect: () => [const PaymentMethodsLoadingState(), PaymentMethodsSuccessState(paymentMethods: tCards)],
+    act: (bloc) => bloc.add(const GetPaymentMethodsEvent()),
+    expect: () => [const PaymentMethodsLoadingState(), PaymentMethodsLoadedState(paymentMethods: tCards)],
     verify: (_) => verify(() => mockGetPaymentMethods()).called(1),
   );
 
   // ─── Load success empty list ──────────────────────────────────────────────────
   blocTest<PaymentMethodsBloc, PaymentMethodsState>(
-    'emits PaymentMethodsSuccessState with empty list when no cards',
+    'emits PaymentMethodsLoadedState with empty list when no cards',
     build: () {
       when(() => mockGetPaymentMethods()).thenAnswer((_) async => const Right([]));
       return paymentMethodsBloc;
     },
-    act: (bloc) => bloc.add(const PaymentMethodsLoadEvent()),
-    expect: () => [const PaymentMethodsLoadingState(), const PaymentMethodsSuccessState(paymentMethods: [])],
+    act: (bloc) => bloc.add(const GetPaymentMethodsEvent()),
+    expect: () => [const PaymentMethodsLoadingState(), const PaymentMethodsLoadedState(paymentMethods: [])],
   );
 
   // ─── Load server failure ──────────────────────────────────────────────────────
@@ -87,7 +87,7 @@ void main() {
       when(() => mockGetPaymentMethods()).thenAnswer((_) async => const Left(tServerFailure));
       return paymentMethodsBloc;
     },
-    act: (bloc) => bloc.add(const PaymentMethodsLoadEvent()),
+    act: (bloc) => bloc.add(const GetPaymentMethodsEvent()),
     expect: () => [const PaymentMethodsLoadingState(), const PaymentMethodsFailureState(message: 'Server error')],
     verify: (_) => verify(() => mockGetPaymentMethods()).called(1),
   );
@@ -99,23 +99,20 @@ void main() {
       when(() => mockGetPaymentMethods()).thenAnswer((_) async => const Left(tNoInternetFailure));
       return paymentMethodsBloc;
     },
-    act: (bloc) => bloc.add(const PaymentMethodsLoadEvent()),
+    act: (bloc) => bloc.add(const GetPaymentMethodsEvent()),
     expect: () => [const PaymentMethodsLoadingState(), const PaymentMethodsFailureState(message: 'No internet')],
   );
 
   // ─── Add card success ─────────────────────────────────────────────────────────
   blocTest<PaymentMethodsBloc, PaymentMethodsState>(
-    'emits [PaymentMethodsLoadingState, PaymentMethodsActionSuccessState] on add card success',
+    'emits [PaymentMethodsLoadingState, AddPaymentMethodSuccessState] on add card success',
     build: () {
       when(() => mockAddPaymentMethod(any())).thenAnswer((_) async => const Right(tCard1));
       when(() => mockGetPaymentMethods()).thenAnswer((_) async => Right(tCards));
       return paymentMethodsBloc;
     },
     act: (bloc) => bloc.add(tAddEvent),
-    expect: () => [
-      const PaymentMethodsLoadingState(),
-      PaymentMethodsActionSuccessState(message: 'Card added successfully', paymentMethods: tCards),
-    ],
+    expect: () => [const PaymentMethodsLoadingState(), AddPaymentMethodSuccessState(paymentMethods: tCards)],
     verify: (_) {
       verify(() => mockAddPaymentMethod(any())).called(1);
       verify(() => mockGetPaymentMethods()).called(1);
@@ -151,19 +148,16 @@ void main() {
 
   // ─── Delete card success ──────────────────────────────────────────────────────
   blocTest<PaymentMethodsBloc, PaymentMethodsState>(
-    'emits [PaymentMethodsLoadingState, PaymentMethodsActionSuccessState] on delete card success',
+    'emits [PaymentMethodsLoadingState, DeletePaymentMethodSuccessState] on delete card success',
     build: () {
       when(() => mockDeletePaymentMethod(any())).thenAnswer((_) async => const Right(null));
       when(() => mockGetPaymentMethods()).thenAnswer((_) async => const Right(<PaymentMethodEntity>[tCard2]));
       return paymentMethodsBloc;
     },
-    act: (bloc) => bloc.add(const PaymentMethodDeleteEvent(id: 1)),
+    act: (bloc) => bloc.add(const DeletePaymentMethodEvent(id: 1)),
     expect: () => [
       const PaymentMethodsLoadingState(),
-      const PaymentMethodsActionSuccessState(
-        message: 'Card deleted successfully',
-        paymentMethods: <PaymentMethodEntity>[tCard2],
-      ),
+      const DeletePaymentMethodSuccessState(paymentMethods: <PaymentMethodEntity>[tCard2]),
     ],
     verify: (_) {
       verify(() => mockDeletePaymentMethod(any())).called(1);
@@ -178,7 +172,7 @@ void main() {
       when(() => mockDeletePaymentMethod(any())).thenAnswer((_) async => const Left(tServerFailure));
       return paymentMethodsBloc;
     },
-    act: (bloc) => bloc.add(const PaymentMethodDeleteEvent(id: 1)),
+    act: (bloc) => bloc.add(const DeletePaymentMethodEvent(id: 1)),
     expect: () => [const PaymentMethodsLoadingState(), const PaymentMethodsFailureState(message: 'Server error')],
     verify: (_) {
       verify(() => mockDeletePaymentMethod(any())).called(1);
@@ -194,13 +188,13 @@ void main() {
       when(() => mockGetPaymentMethods()).thenAnswer((_) async => const Left(tServerFailure));
       return paymentMethodsBloc;
     },
-    act: (bloc) => bloc.add(const PaymentMethodDeleteEvent(id: 1)),
+    act: (bloc) => bloc.add(const DeletePaymentMethodEvent(id: 1)),
     expect: () => [const PaymentMethodsLoadingState(), const PaymentMethodsFailureState(message: 'Server error')],
   );
 
   // ─── Add while loading ignored ────────────────────────────────────────────────
   blocTest<PaymentMethodsBloc, PaymentMethodsState>(
-    'ignores PaymentMethodAddEvent while already loading',
+    'ignores AddPaymentMethodEvent while already loading',
     build: () {
       when(() => mockGetPaymentMethods()).thenAnswer((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -216,40 +210,11 @@ void main() {
 
   // ─── Delete while loading ignored ─────────────────────────────────────────────
   blocTest<PaymentMethodsBloc, PaymentMethodsState>(
-    'ignores PaymentMethodDeleteEvent while already loading',
+    'ignores DeletePaymentMethodEvent while already loading',
     build: () => paymentMethodsBloc,
     seed: () => const PaymentMethodsLoadingState(),
-    act: (bloc) => bloc.add(const PaymentMethodDeleteEvent(id: 1)),
+    act: (bloc) => bloc.add(const DeletePaymentMethodEvent(id: 1)),
     expect: () => <PaymentMethodsState>[],
     verify: (_) => verifyNever(() => mockDeletePaymentMethod(any())),
-  );
-
-  // ─── PaymentMethodsActionSuccessState message ─────────────────────────────────
-  blocTest<PaymentMethodsBloc, PaymentMethodsState>(
-    'action success message is "Card added successfully" for add operation',
-    build: () {
-      when(() => mockAddPaymentMethod(any())).thenAnswer((_) async => const Right(tCard1));
-      when(() => mockGetPaymentMethods()).thenAnswer((_) async => Right(tCards));
-      return paymentMethodsBloc;
-    },
-    act: (bloc) => bloc.add(tAddEvent),
-    verify: (bloc) {
-      final state = bloc.state as PaymentMethodsActionSuccessState;
-      expect(state.message, 'Card added successfully');
-    },
-  );
-
-  blocTest<PaymentMethodsBloc, PaymentMethodsState>(
-    'action success message is "Card deleted successfully" for delete operation',
-    build: () {
-      when(() => mockDeletePaymentMethod(any())).thenAnswer((_) async => const Right(null));
-      when(() => mockGetPaymentMethods()).thenAnswer((_) async => const Right(<PaymentMethodEntity>[]));
-      return paymentMethodsBloc;
-    },
-    act: (bloc) => bloc.add(const PaymentMethodDeleteEvent(id: 1)),
-    verify: (bloc) {
-      final state = bloc.state as PaymentMethodsActionSuccessState;
-      expect(state.message, 'Card deleted successfully');
-    },
   );
 }

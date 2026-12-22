@@ -81,4 +81,56 @@ void main() {
     final count = await dataSource.getUnreadCount();
     expect(count, 5);
   });
+
+  test('getUnreadCount returns 0 when the response has no count', () async {
+    when(
+      () => mockNetworkProvider.fetchMethod<Map<String, dynamic>>(
+        NotificationsApiPaths.unreadCount,
+        methodType: RMethodTypes.get,
+      ),
+    ).thenAnswer((_) async => Response(requestOptions: RequestOptions(), data: {}));
+
+    expect(await dataSource.getUnreadCount(), 0);
+  });
+
+  group('error mapping', () {
+    const tException = ServerException(message: 'Unavailable', statusCode: 503);
+
+    void stubActionError(String path, RMethodTypes methodType, Object error) =>
+        when(() => mockNetworkProvider.fetchMethod<dynamic>(path, methodType: methodType)).thenThrow(error);
+
+    void stubCountError(Object error) => when(
+      () => mockNetworkProvider.fetchMethod<Map<String, dynamic>>(
+        NotificationsApiPaths.unreadCount,
+        methodType: RMethodTypes.get,
+      ),
+    ).thenThrow(error);
+
+    Matcher throwsServerException(String key) => throwsA(
+      isA<ServerException>().having((e) => e.message, 'message', LocalizedMessages.instance.tr(key, locale: 'en')),
+    );
+
+    test('markAsRead rethrows ServerException', () {
+      stubActionError('/api/notifications/client/123/read', RMethodTypes.patch, tException);
+
+      expect(() => dataSource.markAsRead(id: '123'), throwsA(same(tException)));
+    });
+
+    test('clearAll rethrows ServerException', () {
+      stubActionError(NotificationsApiPaths.clearAll, RMethodTypes.delete, tException);
+
+      expect(() => dataSource.clearAll(), throwsA(same(tException)));
+    });
+
+    test('getUnreadCount maps FormatException, TypeError and other errors', () async {
+      stubCountError(const FormatException('Bad format'));
+      await expectLater(dataSource.getUnreadCount(), throwsServerException(LocalizationKeys.formatException));
+
+      stubCountError(TypeError());
+      await expectLater(dataSource.getUnreadCount(), throwsServerException(LocalizationKeys.typeError));
+
+      stubCountError(StateError('boom'));
+      await expectLater(dataSource.getUnreadCount(), throwsServerException(LocalizationKeys.unknownError));
+    });
+  });
 }

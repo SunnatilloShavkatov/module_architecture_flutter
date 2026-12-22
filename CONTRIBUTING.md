@@ -11,27 +11,11 @@ and conventions. Please read this document carefully before opening a Pull Reque
 This file describes the **contribution process**. It deliberately does **not** repeat the coding
 rules — they live in exactly one place, and a second copy would drift out of sync with the code.
 
-| You are writing                                   | Read this                                              |
-|---------------------------------------------------|--------------------------------------------------------|
-| Anything at all (start here)                      | [`AGENTS.md`](AGENTS.md) — the single source of truth  |
-| A new module, DI, container, cross-module calls   | [`docs/rules/module.md`](docs/rules/module.md)         |
-| Entity, repository interface, usecase, interactor | [`docs/rules/domain.md`](docs/rules/domain.md)         |
-| Endpoint, data source, model, repository impl     | [`docs/rules/data-api.md`](docs/rules/data-api.md)     |
-| BLoC, event, state, transformer                   | [`docs/rules/bloc.md`](docs/rules/bloc.md)             |
-| Page, mixin, widget, pagination                   | [`docs/rules/page-mixin.md`](docs/rules/page-mixin.md) |
-| Route, args, bottom sheet, dialog                 | [`docs/rules/navigation.md`](docs/rules/navigation.md) |
-| UI, spacing, colors, typography                   | [`docs/rules/ui.md`](docs/rules/ui.md)                 |
-| User-facing text, translations                    | [`docs/rules/l10n.md`](docs/rules/l10n.md)             |
-| Unit, repository and BLoC tests                   | [`docs/rules/testing.md`](docs/rules/testing.md)       |
+- [`AGENTS.md`](AGENTS.md): structure, naming, bans. Start here.
+- [`.agents/skills/`](.agents/skills/): one short recipe per topic (bloc, page, modal, endpoint, module, ui, l10n, test).
+- `modules/notifications/`: the reference module. Copy its style instead of inventing your own.
 
-Every rules file ends with a checklist and points at a **real reference file in this repository**.
-Copy the reference file's style instead of inventing your own — `modules/notifications/` is the
-complete 6-layer reference module.
-
-The hard bans (`package:flutter/material.dart`, `Navigator.push`, `showDialog`, `print`, `fromJson`,
-`Theme.of`, hardcoded strings and dimensions, cross-module imports, `const <ClassName>(` instead of
-`const new(`) are listed in [`.claude/skills/flutter-conventions/SKILL.md`](.claude/skills/flutter-conventions/SKILL.md) and most of them are enforced automatically
-by `.claude/hooks/arch-guard.sh`.
+New code starts from the generator (`python3 scripts/gen.py --help`). Most bans are checked by `.claude/hooks/arch-guard.sh`.
 
 ---
 
@@ -55,6 +39,7 @@ Useful helpers:
 - `./scripts/quick_check.sh` — format + analyze only (~3s)
 - `./scripts/test_module.sh <name>` — run one module's test suite
 - `./scripts/create_module.sh <name>` — scaffold a new module with all layers
+- `python3 scripts/gen.py <kind> <module> <name>` — scaffold a feature, form, sheet or dialog
 
 > **Never** run `flutter build apk` / `flutter build ios` / `gradlew` as part of a change. Builds
 > take minutes and are the maintainer's call (`AGENTS.md` §7).
@@ -62,8 +47,7 @@ Useful helpers:
 ### Checklist
 
 - [ ] I opened the reference file for what I was writing and copied its style.
-- [ ] The relevant `docs/rules/*.md` checklist passes.
-- [ ] No entry from the `flutter-conventions` skill's ban table appears in my diff.
+- [ ] Nothing from the ban table (`AGENTS.md` §4) appears in my diff.
 - [ ] New or changed behavior is covered by tests, mirroring `lib/src/` in `test/src/`.
 - [ ] `./scripts/verify.sh` is green.
 - [ ] The diff is minimal — no unrelated reformatting or drive-by refactors.
@@ -112,18 +96,16 @@ docs: update README with new module structure
 
 ## 📚 Additional Resources
 
-- [`AGENTS.md`](AGENTS.md) — architecture standard, ban table, reference-file map
-- [`docs/README.md`](docs/README.md) — index of all rules files
-- [`docs/claude_code_setup.md`](docs/claude_code_setup.md) — AI agent setup, scripts, safety limits
-- [`.claude/rules/flutter-architecture.md`](.claude/rules/flutter-architecture.md) — rules measured against the existing code
-- [`.claude/rules/migration-list.md`](.claude/rules/migration-list.md) — known, accepted deviations
+- [`docs/README.md`](docs/README.md) — index of the docs
+- [`docs/agents.md`](docs/agents.md) — AI agent setup and scripts
+- [`docs/style-debt.md`](docs/style-debt.md) — known old code that must not be copied
 
 ---
 
 ## 🆘 Getting Help
 
-- **Architecture questions**: see [`AGENTS.md`](AGENTS.md) and [`docs/rules/`](docs/rules)
-- **Code patterns**: copy the reference files listed in [`AGENTS.md`](AGENTS.md) §3
+- **Architecture questions**: see [`AGENTS.md`](AGENTS.md) and [`.agents/skills/`](.agents/skills)
+- **Code patterns**: copy `modules/notifications`
 - **Issues**: Open a GitHub issue with the `question` label
 
 ---

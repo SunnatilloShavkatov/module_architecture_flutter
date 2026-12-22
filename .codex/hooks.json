@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && bash .claude/hooks/slow-cmd-guard.sh",
+            "timeout": 5,
+            "statusMessage": "slow-cmd-guard"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && bash .claude/hooks/stop-check.sh",
+            "timeout": 60,
+            "statusMessage": "format + guard"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,14 +1,12 @@
 import 'package:core/core.dart';
-import 'package:notifications/src/data/datasource/notifications_local_data_source.dart';
 import 'package:notifications/src/data/datasource/notifications_remote_data_source.dart';
 import 'package:notifications/src/domain/entities/notification_entity.dart';
 import 'package:notifications/src/domain/repository/notifications_repository.dart';
 
 final class NotificationsRepositoryImpl implements NotificationsRepository {
-  const new(this._remoteDataSource, this._localDataSource);
+  const new(this._remoteDataSource);
 
   final NotificationsRemoteDataSource _remoteDataSource;
-  final NotificationsLocalDataSource _localDataSource;
 
   @override
   ResultFuture<List<NotificationEntity>> getNotifications({
@@ -17,15 +15,8 @@ final class NotificationsRepositoryImpl implements NotificationsRepository {
   }) async {
     try {
       final result = await _remoteDataSource.getNotifications(page: page, limit: limit);
-      if (result.isEmpty && page == 1) {
-        return Right(_localDataSource.getMockNotifications());
-      }
       return Right(result);
     } on ServerException catch (error) {
-      final local = _localDataSource.getMockNotifications();
-      if (local.isNotEmpty && page == 1) {
-        return Right(local);
-      }
       return Left(error.failure);
     } on Exception catch (error) {
       return Left(ServerFailure(message: error.toString()));

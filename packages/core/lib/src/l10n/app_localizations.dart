@@ -554,6 +554,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нет данных'**
   String get noItems;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страница не найдена'**
+  String get pageNotFound;
+
+  /// No description provided for @noInternetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к интернету'**
+  String get noInternetTitle;
+
+  /// No description provided for @noInternetSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте подключение к интернету'**
+  String get noInternetSubtitle;
+
+  /// No description provided for @defaultUserName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователь'**
+  String get defaultUserName;
+
+  /// No description provided for @cardDeletedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта удалена'**
+  String get cardDeletedSuccess;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

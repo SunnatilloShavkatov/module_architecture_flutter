@@ -1,0 +1,10 @@
+>>> packages/navigation/lib/src/name_routes.dart | after | /// {{module}}
+  static const String {{nameCamel}}Dialog = '/{{name-kebab}}-dialog';
+>>> modules/{{module}}/lib/src/router/{{module}}_router.dart | import
+import 'package:{{module}}/src/presentation/{{name}}_dialog/{{name}}_dialog.dart';
+>>> modules/{{module}}/lib/src/router/{{module}}_router.dart | before | ];
+    MaterialDialogRoute<bool>(
+      path: Routes.{{nameCamel}}Dialog,
+      name: Routes.{{nameCamel}}Dialog,
+      builder: (_, _) => const {{Name}}Dialog(),
+    ),

@@ -19,6 +19,7 @@ files=$(
   {
     git diff --name-only --diff-filter=ACMR -- '*.dart'
     git diff --cached --name-only --diff-filter=ACMR -- '*.dart'
+    git ls-files --others --exclude-standard -- '*.dart'
   } 2>/dev/null | sort -u | grep -v -e '\.g\.dart$' -e '\.freezed\.dart$'
 )
 

@@ -11,12 +11,12 @@ class PaymentMethodsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocConsumer<PaymentMethodsBloc, PaymentMethodsState>(
     buildWhen: (prev, curr) => prev != curr,
-    listenWhen: (prev, curr) => curr is PaymentMethodsActionSuccessState || curr is PaymentMethodsFailureState,
+    listenWhen: (prev, curr) => curr is DeletePaymentMethodSuccessState || curr is PaymentMethodsFailureState,
     listener: (context, state) {
       if (state is PaymentMethodsFailureState) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
-      } else if (state is PaymentMethodsActionSuccessState) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
+        showErrorMessage(context, message: state.message);
+      } else if (state is DeletePaymentMethodSuccessState) {
+        showSuccessMessage(context, message: context.l10n.cardDeletedSuccess);
       }
     },
     builder: (context, state) => Scaffold(
@@ -27,8 +27,11 @@ class PaymentMethodsPage extends StatelessWidget {
           PaymentMethodsInitialState() ||
           PaymentMethodsLoadingState() => const Center(child: CircularProgressIndicator.adaptive()),
           PaymentMethodsFailureState() => _PaymentsFailureView(message: state.message),
-          PaymentMethodsSuccessState() => _PaymentsContentView(paymentMethods: state.paymentMethods),
-          PaymentMethodsActionSuccessState() => _PaymentsContentView(paymentMethods: state.paymentMethods),
+          PaymentMethodsLoadedState(:final paymentMethods) ||
+          AddPaymentMethodSuccessState(:final paymentMethods) ||
+          DeletePaymentMethodSuccessState(
+            :final paymentMethods,
+          ) => _PaymentsContentView(paymentMethods: paymentMethods),
         },
       ),
       bottomNavigationBar: SafeAreaWithMinimum(
@@ -37,7 +40,7 @@ class PaymentMethodsPage extends StatelessWidget {
           onPressed: () async {
             final result = await context.pushNamed(Routes.addCard);
             if (result is bool && result && context.mounted) {
-              context.read<PaymentMethodsBloc>().add(const PaymentMethodsLoadEvent());
+              context.read<PaymentMethodsBloc>().add(const GetPaymentMethodsEvent());
             }
           },
           child: Text(context.l10n.addNewCard),
@@ -101,7 +104,7 @@ final class _PaymentsContentView extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () {
-                  context.read<PaymentMethodsBloc>().add(PaymentMethodDeleteEvent(id: method.id));
+                  context.read<PaymentMethodsBloc>().add(DeletePaymentMethodEvent(id: method.id));
                 },
                 icon: const Icon(Icons.delete_outline),
               ),

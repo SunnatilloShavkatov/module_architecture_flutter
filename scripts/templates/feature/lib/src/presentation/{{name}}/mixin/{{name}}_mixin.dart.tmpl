@@ -1,0 +1,43 @@
+part of '../{{name}}_page.dart';
+
+mixin {{Name}}Mixin on State<{{Name}}Page> {
+  final ScrollController _scrollController = ScrollController();
+  List<{{Entity}}Entity> _{{nameCamel}} = [];
+  int _page = 1;
+  bool _isLastPage = false;
+
+  void _handleStates(BuildContext context, {{Name}}State state) {
+    if (state is {{Name}}LoadedState) {
+      _page = 1;
+      _addPage(state.{{nameCamel}});
+    } else if (state is {{Name}}PaginationLoadedState) {
+      _addPage(state.{{nameCamel}});
+    } else if (state is {{Name}}FailureState) {
+      showErrorMessage(context, message: state.message);
+    }
+  }
+
+  void _addPage(List<{{Entity}}Entity> {{nameCamel}}) {
+    _{{nameCamel}} = _page == 1 ? {{nameCamel}} : {..._{{nameCamel}}, ...{{nameCamel}}}.toList();
+    _isLastPage = {{nameCamel}}.length < Constants.defaultPageLimit;
+    _page++;
+  }
+
+  void _scrollListener() {
+    if (_isLastPage || _{{nameCamel}}.isEmpty) {
+      return;
+    }
+    if (_scrollController.offset >= _scrollController.position.maxScrollExtent &&
+        !_scrollController.position.outOfRange) {
+      bloc.add(GetPaginated{{Name}}Event(page: _page));
+    }
+  }
+
+  void _disposeMixin() {
+    _scrollController
+      ..removeListener(_scrollListener)
+      ..dispose();
+  }
+
+  {{Name}}Bloc get bloc => context.read<{{Name}}Bloc>();
+}
