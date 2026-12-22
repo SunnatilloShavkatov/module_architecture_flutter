@@ -120,7 +120,8 @@ allow() {
 }
 
 # Comment-stripped copy — every content check reads this, never the raw file.
-code=$(mktemp -t arch-guard)
+# Explicit template: `mktemp -t name` works on macOS only, CI runs on Linux.
+code=$(mktemp "${TMPDIR:-/tmp}/arch-guard.XXXXXX") || exit 2
 trap 'rm -f "$code"' EXIT
 sed -E 's@^[[:space:]]*//.*$@@' "$file_path" > "$code"
 
